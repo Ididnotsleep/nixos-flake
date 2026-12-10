@@ -6,6 +6,7 @@
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
       ./boot.nix
+      ./hyprland.nix
     ];
 
   networking.hostName = "nixos"; 

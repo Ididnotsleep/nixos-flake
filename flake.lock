@@ -39,6 +39,26 @@
         "type": "github"
       }
     },
+    "nix-craftapps": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796880708,
+        "narHash": "sha256-Aiei1wIlQGHDqfsUwGIKxKnqrUth9zFpN2ev4ooUpkM=",
+        "owner": "olafkfreund",
+        "repo": "nix-craftapps",
+        "rev": "4e5c63ea53e3c1aaf038494a4920d3c397c3650d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "olafkfreund",
+        "repo": "nix-craftapps",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796009367,
@@ -88,6 +108,7 @@
     "root": {
       "inputs": {
         "foundryvtt": "foundryvtt",
+        "nix-craftapps": "nix-craftapps",
         "nixpkgs": "nixpkgs_2",
         "zen-browser": "zen-browser"
       }

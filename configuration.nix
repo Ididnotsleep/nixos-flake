@@ -10,6 +10,7 @@
       ./discord.nix
       ./steam.nix
       ./browser.nix
+      ./artcraft.nix
     ];
 
 
@@ -103,7 +104,7 @@
      git
      home-manager
      discord
-     
+     (bottles.override { removeWarningPopup = true;})
    ];
 
   # Some programs need SUID wrappers, can be configured further or are

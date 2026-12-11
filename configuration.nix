@@ -7,6 +7,7 @@
       ./hardware-configuration.nix
       ./boot.nix
       ./hyprland.nix
+      ./discord.nix
     ];
 
   networking.hostName = "mastemrind"; 
@@ -80,7 +81,7 @@
     extraGroups = [ "networkmanager" "wheel" ];
     packages = with pkgs; [
       kdePackages.kate
-    #  thunderbird
+      thunderbird
     ];
   };
 
@@ -99,6 +100,7 @@
      alacritty
      git
      home-manager
+     discord
    ];
 
   # Some programs need SUID wrappers, can be configured further or are

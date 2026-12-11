@@ -9,7 +9,7 @@
       ./hyprland.nix
     ];
 
-  networking.hostName = "nixos"; 
+  networking.hostName = "mastemrind"; 
   networking.wireless.enable = true; 
 
   # Configure network proxy if necessary

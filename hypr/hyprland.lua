@@ -1,1 +1,0 @@
-/home/mastermind/nixos-flake/hypr/hypr/hyprland.lua

@@ -11,6 +11,7 @@
       ./steam.nix
       ./browser.nix
       ./artcraft.nix
+      #./foundry.nix
     ];
 
 
@@ -94,7 +95,8 @@
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
-
+  
+    
   
    environment.systemPackages = with pkgs; [
      vim 

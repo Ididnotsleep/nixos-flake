@@ -10,5 +10,8 @@
    environment.systemPackages = with pkgs; [
       kitty
       wofi
+      waybar
+      hyprpaper
+      networkmanagerapplet
    ];
  } 

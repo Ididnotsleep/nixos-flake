@@ -14,7 +14,7 @@
     ];
 
 
-  networking.hostName = "mastemrind"; 
+  networking.hostName = "mastermind"; 
   networking.wireless.enable = true; 
 
   # Configure network proxy if necessary

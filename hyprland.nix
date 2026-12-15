@@ -6,6 +6,8 @@
      withUWSM = true;
      xwayland.enable = true;
    };
+    
+   programs.hyprlock.enable = true;
 
    environment.systemPackages = with pkgs; [
       kitty

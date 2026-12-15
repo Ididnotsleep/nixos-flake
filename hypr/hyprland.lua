@@ -265,6 +265,8 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+-- Screenlock
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 -- Screenshot Binds
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(shot .. " region-clip"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(shot .. " region-file"))

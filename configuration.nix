@@ -12,6 +12,7 @@
       ./browser.nix
       ./artcraft.nix
       ./foundry.nix
+      ./disco.nix
     ];
 
 

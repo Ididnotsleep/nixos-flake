@@ -20,7 +20,7 @@ hl.monitor({
 local terminal    = "kitty"
 local fileManager = "dolphin"
 local menu        = "wofi --show drun"
-
+local shot = "/home/mastermind/nixos-flake/scripts/screenshot.sh"
 
 -------------------
 ---- AUTOSTART ----
@@ -265,7 +265,14 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
-hl.bind(mainMod .. " + SHIFT + Z", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+-- Screenshot Binds
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(shot .. " region-clip"))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(shot .. " region-file"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(shot .. " full-file"))
+hl.bind("Print",           hl.dsp.exec_cmd(shot .. " region-clip"))
+-- Fullscreen Binds
+hl.bind(mainMod .. " + Z", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+-- Notification Dismiss command
 hl.bind(mainMod .. " + X",         hl.dsp.exec_cmd("makoctl dismiss"))
 hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("makoctl dismiss -a"))
 -- Move focus with mainMod + arrow keys

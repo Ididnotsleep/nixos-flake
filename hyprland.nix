@@ -10,10 +10,18 @@
    environment.systemPackages = with pkgs; [
       kitty
       wofi
+      
       waybar
+      
       hyprpaper
+      
       mako
       libnotify
+
+      grim
+      slurp
+      wl-clipboard
+
       networkmanagerapplet
    ];
  } 

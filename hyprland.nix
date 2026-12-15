@@ -1,6 +1,8 @@
 { pkgs, ... }:
  
  {
+   imports = [ ./polkit.nix ];
+
    programs.hyprland = { 
      enable = true;
      withUWSM = true;
@@ -11,7 +13,6 @@
 
    environment.systemPackages = with pkgs; [
       kitty
-      wofi
       
       waybar
       
@@ -22,7 +23,9 @@
 
       grim
       slurp
+      wofi
       wl-clipboard
+      cliphist
 
       networkmanagerapplet
    ];

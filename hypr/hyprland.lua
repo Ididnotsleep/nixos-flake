@@ -37,6 +37,8 @@ local shot = "/home/mastermind/nixos-flake/scripts/screenshot.sh"
    hl.exec_cmd("uwsm app -- waybar") 
    hl.exec_cmd("uwsm app -- hyprpaper")
    hl.exec.cmd("uwsm app -- mako")
+   hl.exec_cmd("uwsm app -- wl-paste --type text --watch cliphist store")
+   hl.exec_cmd("uwsm app -- wl-paste --type image --watch cliphist store")
  end)
 
 
@@ -265,6 +267,8 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+-- Cliphist list
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("cliphist list | wofi --dmenu | cliphist decode | wl-copy"))
 -- Screenlock
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 -- Screenshot Binds
@@ -274,6 +278,7 @@ hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(shot .. " full-file"))
 hl.bind("Print",           hl.dsp.exec_cmd(shot .. " region-clip"))
 -- Fullscreen Binds
 hl.bind(mainMod .. " + Z", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + Z", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 -- Notification Dismiss command
 hl.bind(mainMod .. " + X",         hl.dsp.exec_cmd("makoctl dismiss"))
 hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("makoctl dismiss -a"))

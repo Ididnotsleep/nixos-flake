@@ -10,7 +10,7 @@
       "rw"
       "nofail"
       "x-systemd.automount"
-      "x-systemd.idle-timeout=60"
+      "x-systemd.idle-timeout=3600"
       "uid=1000"
       "gid=100"
     ];

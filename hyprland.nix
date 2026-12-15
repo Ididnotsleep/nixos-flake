@@ -12,6 +12,8 @@
       wofi
       waybar
       hyprpaper
+      mako
+      libnotify
       networkmanagerapplet
    ];
  } 

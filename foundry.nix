@@ -2,6 +2,12 @@
 
 {
   services.foundryvtt = {
-    enable = true;     
+    enable = true; 
+    hostName = "mastermind";
+    minifyStaticFiles = true;
+    package = inputs.foundryvtt.packages.${pkgs.system}.foundryvtt_14;
+    #proxyPort = 443;
+    #proxySSL = true;
+    upnp = false;
   };
 }

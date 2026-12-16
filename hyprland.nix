@@ -11,6 +11,8 @@
     
    programs.hyprlock.enable = true;
 
+   fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
+
    environment.systemPackages = with pkgs; [
       kitty
       
@@ -28,5 +30,7 @@
       cliphist
 
       networkmanagerapplet
+
+      pavucontrol
    ];
  } 

@@ -18,7 +18,6 @@
 
 
   networking.hostName = "mastermind"; 
-  networking.wireless.enable = true; 
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
@@ -56,7 +55,7 @@
   };
 
   # Configure console keymap
-  console.keyMap = "dvorak";
+  console.useXkbConfig = true;
 
   # Enable CUPS to print documents.
   services.printing.enable = true;
@@ -90,14 +89,12 @@
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
         
-  environment.systemPackages = with pkgs; [
-     vim 
+  environment.systemPackages = with pkgs; [    
      wget
      neovim
      alacritty
      git
      home-manager
-     discord
      (bottles.override { removeWarningPopup = true;})
    ];
 

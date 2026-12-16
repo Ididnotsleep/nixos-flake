@@ -18,13 +18,12 @@
     };  
   };
 
-  outputs = { self, nixpkgs, foundryvtt, nix-craftapps, ... }@inputs:  
+  outputs = { self, nixpkgs, ... }@inputs:  
     let
       lib = nixpkgs.lib;
     in {
     nixosConfigurations = {
       mastermind = lib.nixosSystem {
-        system = "x86-64-linux";
 	specialArgs = { inherit inputs; };
 	modules = [
 	  
@@ -32,7 +31,7 @@
 	  
 	  inputs.foundryvtt.nixosModules.foundryvtt
 	  
-	  nix-craftapps.nixosModules.default
+	  inputs.nix-craftapps.nixosModules.default
 
 	  #inputs.home-manager.nixosModules.home-manager
 	  

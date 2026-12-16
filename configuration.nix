@@ -13,6 +13,7 @@
       ./artcraft.nix
       ./foundry.nix
       ./disco.nix
+      ./gc.nix
     ];
 
 

@@ -1,4 +1,4 @@
-{ pkgs , config , nix-craftapps , ... }:
+{ pkgs , config , ... }:
 
 { 
   programs.craftapps = { 

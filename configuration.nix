@@ -14,6 +14,7 @@
       ./foundry.nix
       ./disco.nix
       ./gc.nix
+      ./nvim.nix
     ];
 
 
@@ -91,7 +92,6 @@
         
   environment.systemPackages = with pkgs; [    
      wget
-     neovim
      alacritty
      git
      home-manager

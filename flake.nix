@@ -5,6 +5,12 @@
     nixpkgs.url = "nixpkgs/nixos-unstable";
       
     foundryvtt.url = "github:reckenrode/nix-foundryvtt";
+    
+    tapes-deck = {
+     url = "github:LilaccFlowerr/tapes-deck";
+     inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     
     nix-craftapps = {

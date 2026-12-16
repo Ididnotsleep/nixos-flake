@@ -1,5 +1,41 @@
 {
   "nodes": {
+    "flake-utils": {
+      "inputs": {
+        "systems": "systems"
+      },
+      "locked": {
+        "lastModified": 1791914995,
+        "narHash": "sha256-Zf/xfQEAasnwnmEfHqW/4hjDE/s44yn2hD4RuVIZRjA=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "b7a79d3fea1e214f6d668d521cecec0c01e26544",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "flake-utils_2": {
+      "inputs": {
+        "systems": "systems_2"
+      },
+      "locked": {
+        "lastModified": 1794427683,
+        "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "cd489559845d81f673a12885576016c65cbe9363",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
     "foundryvtt": {
       "inputs": {
         "nixpkgs": "nixpkgs"
@@ -110,7 +146,82 @@
         "foundryvtt": "foundryvtt",
         "nix-craftapps": "nix-craftapps",
         "nixpkgs": "nixpkgs_2",
+        "tapes-deck": "tapes-deck",
         "zen-browser": "zen-browser"
+      }
+    },
+    "systems": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_2": {
+      "locked": {
+        "lastModified": 1791244623,
+        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "tapes": {
+      "inputs": {
+        "flake-utils": "flake-utils_2",
+        "nixpkgs": [
+          "tapes-deck",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796914703,
+        "narHash": "sha256-C97HBFOWrX96p2AHoPeQGauuOhRgfLoFOqu30sisGnA=",
+        "owner": "futurekismo-oss",
+        "repo": "tapes",
+        "rev": "b7d02d4edb3df9d116ff964854bd41c434b82695",
+        "type": "github"
+      },
+      "original": {
+        "owner": "futurekismo-oss",
+        "repo": "tapes",
+        "type": "github"
+      }
+    },
+    "tapes-deck": {
+      "inputs": {
+        "flake-utils": "flake-utils",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "tapes": "tapes"
+      },
+      "locked": {
+        "lastModified": 1796993992,
+        "narHash": "sha256-vdfmL7+s9r2Nu8/Lm0E9fTH+zb/+ZMYhrbKoy7II9UI=",
+        "owner": "LilaccFlowerr",
+        "repo": "tapes-deck",
+        "rev": "d711b32317eaf940765b1d41ecf10990f0dd23ff",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LilaccFlowerr",
+        "repo": "tapes-deck",
+        "type": "github"
       }
     },
     "zen-browser": {

@@ -15,6 +15,7 @@
       ./disco.nix
       ./gc.nix
       ./nvim.nix
+      ./tapes.nix
     ];
 
 

@@ -33,7 +33,7 @@ local shot = "/home/mastermind/nixos-flake/scripts/screenshot.sh"
 --
  hl.on("hyprland.start", function () 
    hl.exec_cmd(terminal)
-   hl.exec_cmd("uwsm -- nm-applet")
+   hl.exec_cmd("uwsm -- nm-applet --indicator")
    hl.exec_cmd("uwsm app -- waybar") 
    hl.exec_cmd("uwsm app -- hyprpaper")
    hl.exec_cmd("uwsm app -- mako")

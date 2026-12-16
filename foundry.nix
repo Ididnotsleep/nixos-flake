@@ -10,4 +10,6 @@
     #proxySSL = true;
     upnp = false;
   };
+
+  networking.firewall.allowedTCPPorts = [ 30000 ];
 }

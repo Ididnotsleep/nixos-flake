@@ -33,9 +33,7 @@
       wl-clipboard
       cliphist
 
-      kdePackages.dolphin
-      kdePackages.qtsvg 
-      kdePackages.kio-extras
+
 
       networkmanagerapplet
 

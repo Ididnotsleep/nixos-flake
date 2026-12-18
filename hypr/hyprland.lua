@@ -18,7 +18,7 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal    = "kitty"
-local fileManager = "dolphin"
+local fileManager = "thunar"
 local menu        = "wofi --show drun"
 local shot = "/home/mastermind/nixos-flake/scripts/screenshot.sh"
 
@@ -267,6 +267,8 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+-- Superfile
+hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(terminal .. " superfile"))
 -- Cliphist list
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("cliphist list | wofi --dmenu | cliphist decode | wl-copy"))
 -- Screenlock

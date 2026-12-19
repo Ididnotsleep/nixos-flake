@@ -95,7 +95,6 @@
         
   environment.systemPackages = with pkgs; [    
      wget
-     alacritty
      git
      home-manager
      (bottles.override { removeWarningPopup = true;})

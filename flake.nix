@@ -30,8 +30,8 @@
     in {
     nixosConfigurations = {
       mastermind = lib.nixosSystem {
-	specialArgs = { inherit inputs; };
-	modules = [
+	  specialArgs = { inherit inputs; };
+	  modules = [
 	  
 	  ./configuration.nix
 	  

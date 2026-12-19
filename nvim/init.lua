@@ -35,13 +35,13 @@ opt.smartcase = true         -- ...exceto se você digitar maiúscula (/Abc)
 ----------------------------------------------------------------
 -- COMPORTAMENTO
 ----------------------------------------------------------------
-opt.mouse = "a"              -- mouse em todos os modos
-opt.clipboard = "unnamedplus" -- usa o clipboard do sistema (precisa do wl-clipboard)
-opt.undofile = true          -- desfazer persiste depois de fechar o arquivo
-opt.updatetime = 250         -- tempo (ms) até algumas ações automáticas dispararem
+opt.mouse = "a"              -- mouse 
+opt.clipboard = "unnamedplus" -- clipboard 
+opt.undofile = true          -- undo
+opt.updatetime = 250         -- tempo (ms) 
 
 ----------------------------------------------------------------
--- ATALHOS (modo, tecla, ação, opções)
+-- ATALHOS 
 ----------------------------------------------------------------
 local map = vim.keymap.set
 
@@ -65,3 +65,40 @@ vim.api.nvim_create_autocmd("TextYankPost", {
     vim.hl.on_yank()
   end,
 })
+
+----------------------------------------------------------------
+-- LSP (Neovim 0.11+)
+----------------------------------------------------------------
+vim.lsp.config('lua_ls', {
+  cmd = { 'lua-language-server' },
+  filetypes = { 'lua' },
+  root_markers = { '.luarc.json', '.git' },
+  settings = {
+    Lua = {
+      runtime = { version = 'LuaJIT' },
+      workspace = { library = { vim.env.VIMRUNTIME } },
+    },
+  },
+})
+
+vim.lsp.config('nil_ls', {
+  cmd = { 'nil' },
+  filetypes = { 'nix' },
+  root_markers = { 'flake.nix', '.git' },
+})
+
+vim.lsp.enable({ 'lua_ls', 'nil_ls' })
+
+-- Error text
+vim.diagnostic.config({ virtual_text = true, severity_sort = true })
+
+----------------------------------------------------------------
+-- PLUGINS (gerenciador nativo: vim.pack, Neovim 0.12+)
+----------------------------------------------------------------
+vim.pack.add({
+  'https://github.com/gbprod/nord.nvim',
+})
+
+--Theme 
+require('nord').setup({})
+vim.cmd.colorscheme('nord')

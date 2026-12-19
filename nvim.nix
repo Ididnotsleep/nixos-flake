@@ -3,17 +3,17 @@
 {
   programs.neovim = {
     enable = true;
-    defaultEditor = true;   # define EDITOR=nvim
+    defaultEditor = true;   #EDITOR=nvim
     viAlias = true;
     vimAlias = true;
   };
 
-  # Ferramentas que o Neovim chama, instaladas pelo Nix
+  # Tools 
   environment.systemPackages = with pkgs; [
     lua-language-server
-    nil           # servidor de linguagem para Nix
-    ripgrep       # busca de texto (usada por plugins como o Telescope)
+    nil           
+    ripgrep       
     fd
-    gcc           # o treesitter compila parsers
+    gcc           
   ];
 }

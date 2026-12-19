@@ -14,6 +14,8 @@
     nil           
     ripgrep       
     fd
-    gcc           
+    gcc
+    fzf
+    bat
   ];
 }

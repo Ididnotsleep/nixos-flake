@@ -41,19 +41,42 @@ opt.undofile = true          -- undo
 opt.updatetime = 250         -- tempo (ms) 
 
 ----------------------------------------------------------------
+-- PLUGINS (gerenciador nativo: vim.pack, Neovim 0.12+)
+----------------------------------------------------------------
+vim.pack.add({
+  'https://github.com/gbprod/nord.nvim',
+  'https://github.com/ibhagwan/fzf-lua',
+  'https://github.com/nvim-tree/nvim-web-devicons',
+})
+
+--Theme 
+require('nord').setup({})
+vim.cmd.colorscheme('nord')
+-- Fzf
+require('fzf-lua').setup({})
+
+----------------------------------------------------------------
 -- ATALHOS 
 ----------------------------------------------------------------
 local map = vim.keymap.set
+local fzf = require('fzf-lua')
 
-map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Limpar destaque da busca" })
-map("n", "<leader>w", "<cmd>write<CR>", { desc = "Salvar" })
-map("n", "<leader>q", "<cmd>quit<CR>", { desc = "Fechar janela" })
+map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+map("n", "<leader>w", "<cmd>write<CR>", { desc = "Save" })
+map("n", "<leader>q", "<cmd>quit<CR>", { desc = "Close window" })
 
--- Navegar entre janelas com Ctrl + h/j/k/l
-map("n", "<C-h>", "<C-w>h", { desc = "Janela à esquerda" })
-map("n", "<C-j>", "<C-w>j", { desc = "Janela abaixo" })
-map("n", "<C-k>", "<C-w>k", { desc = "Janela acima" })
-map("n", "<C-l>", "<C-w>l", { desc = "Janela à direita" })
+-- Navigate between windows with Ctrl + h/j/k/l
+map("n", "<C-h>", "<C-w>h", { desc = "Window left" })
+map("n", "<C-j>", "<C-w>j", { desc = "Window below" })
+map("n", "<C-k>", "<C-w>k", { desc = "Window above" })
+map("n", "<C-l>", "<C-w>l", { desc = "Window right" })
+
+map("n", "<leader>ff", fzf.files,      { desc = "Find files" })
+map("n", "<leader>fg", fzf.live_grep,  { desc = "Search text in project" })
+map("n", "<leader>fb", fzf.buffers,    { desc = "Open buffers" })
+map("n", "<leader>fo", fzf.oldfiles,   { desc = "Recent files" })
+map("n", "<leader>fw", fzf.grep_cword, { desc = "Search word under cursor" })
+map("n", "<leader>fr", fzf.resume,     { desc = "Resume last search" })
 
 ----------------------------------------------------------------
 -- AUTOCOMANDOS: código que roda quando um evento acontece
@@ -92,13 +115,3 @@ vim.lsp.enable({ 'lua_ls', 'nil_ls' })
 -- Error text
 vim.diagnostic.config({ virtual_text = true, severity_sort = true })
 
-----------------------------------------------------------------
--- PLUGINS (gerenciador nativo: vim.pack, Neovim 0.12+)
-----------------------------------------------------------------
-vim.pack.add({
-  'https://github.com/gbprod/nord.nvim',
-})
-
---Theme 
-require('nord').setup({})
-vim.cmd.colorscheme('nord')

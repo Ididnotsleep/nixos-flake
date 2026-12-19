@@ -17,6 +17,7 @@
       ./nvim.nix
       ./tapes.nix
       ./filemanager.nix
+      ./terminal.nix
     ];
 
 

@@ -8,9 +8,9 @@ local opt = vim.opt
 ----------------------------------------------------------------
 -- INTERFACE
 ----------------------------------------------------------------
-opt.number = true 
-opt.showmode = false 
-opt.relativenumber = true    
+opt.number = true
+opt.showmode = false
+opt.relativenumber = true
 opt.cursorline = true        -- destaca a linha do cursor
 opt.signcolumn = "yes"       -- coluna fixa para avisos/erros (evita "pulos" de texto)
 opt.scrolloff = 8            -- mantém 8 linhas de margem ao rolar
@@ -49,6 +49,7 @@ vim.pack.add({
   'https://github.com/ibhagwan/fzf-lua',
   'https://github.com/nvim-tree/nvim-web-devicons',
   'https://github.com/nvim-lualine/lualine.nvim',
+  'https://github.com/folke/which-key.nvim',
 })
 
 --Theme 
@@ -70,6 +71,14 @@ require('lualine').setup({
     lualine_x = { 'filetype' },
     lualine_y = { 'progress' },
     lualine_z = { 'location' },
+  },
+})
+
+require('which-key').setup({
+  preset = 'modern',
+  delay = 300,
+  spec = {
+    { '<leader>f', group = 'Find' },
   },
 })
 ----------------------------------------------------------------
@@ -96,6 +105,10 @@ map("n", "<leader>fb", fzf.buffers,    { desc = "Open buffers" })
 map("n", "<leader>fo", fzf.oldfiles,   { desc = "Recent files" })
 map("n", "<leader>fw", fzf.grep_cword, { desc = "Search word under cursor" })
 map("n", "<leader>fr", fzf.resume,     { desc = "Resume last search" })
+
+map("n", "<leader>?", function()
+  require('which-key').show({ global = false })
+end, { desc = "Buffer-local keymaps" })
 
 ----------------------------------------------------------------
 -- AUTOCOMANDOS: código que roda quando um evento acontece

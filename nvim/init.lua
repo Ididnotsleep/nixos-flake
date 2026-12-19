@@ -8,8 +8,9 @@ local opt = vim.opt
 ----------------------------------------------------------------
 -- INTERFACE
 ----------------------------------------------------------------
-opt.number = true            -- número da linha atual
-opt.relativenumber = true    -- números relativos nas outras (ajuda em 5j, 12k)
+opt.number = true 
+opt.showmode = false 
+opt.relativenumber = true    
 opt.cursorline = true        -- destaca a linha do cursor
 opt.signcolumn = "yes"       -- coluna fixa para avisos/erros (evita "pulos" de texto)
 opt.scrolloff = 8            -- mantém 8 linhas de margem ao rolar
@@ -47,6 +48,7 @@ vim.pack.add({
   'https://github.com/gbprod/nord.nvim',
   'https://github.com/ibhagwan/fzf-lua',
   'https://github.com/nvim-tree/nvim-web-devicons',
+  'https://github.com/nvim-lualine/lualine.nvim',
 })
 
 --Theme 
@@ -55,6 +57,21 @@ vim.cmd.colorscheme('nord')
 -- Fzf
 require('fzf-lua').setup({})
 
+require('lualine').setup({
+  options = {
+    theme = 'nord',
+    globalstatus = true,           -- uma única barra embaixo, em vez de uma por janela
+    section_separators = '',       -- sem as setas entre seções
+  },
+  sections = {
+    lualine_a = { 'mode' },
+    lualine_b = { 'branch', 'diff', 'diagnostics' },
+    lualine_c = { 'filename' },
+    lualine_x = { 'filetype' },
+    lualine_y = { 'progress' },
+    lualine_z = { 'location' },
+  },
+})
 ----------------------------------------------------------------
 -- ATALHOS 
 ----------------------------------------------------------------
@@ -64,6 +81,8 @@ local fzf = require('fzf-lua')
 map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 map("n", "<leader>w", "<cmd>write<CR>", { desc = "Save" })
 map("n", "<leader>q", "<cmd>quit<CR>", { desc = "Close window" })
+map("n", "<leader>e", vim.diagnostic.open_float, { desc = "Show diagnostic" })
+map("n", "<leader>fd", fzf.diagnostics_workspace, { desc = "Project diagnostics" })
 
 -- Navigate between windows with Ctrl + h/j/k/l
 map("n", "<C-h>", "<C-w>h", { desc = "Window left" })

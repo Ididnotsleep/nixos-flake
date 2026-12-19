@@ -17,5 +17,6 @@
     gcc
     fzf
     bat
+    tree-sitter
   ];
 }

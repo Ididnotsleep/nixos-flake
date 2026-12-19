@@ -50,6 +50,7 @@ vim.pack.add({
   'https://github.com/nvim-tree/nvim-web-devicons',
   'https://github.com/nvim-lualine/lualine.nvim',
   'https://github.com/folke/which-key.nvim',
+  { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main' },
 })
 
 --Theme 
@@ -80,6 +81,20 @@ require('which-key').setup({
   spec = {
     { '<leader>f', group = 'Find' },
   },
+})
+
+require('nvim-treesitter').install({
+  'lua', 'vim', 'vimdoc', 'query',
+  'nix', 'bash', 'fish',
+  'json', 'toml', 'yaml',
+  'markdown', 'markdown_inline',
+})
+
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('treesitter-start', { clear = true }),
+  callback = function(args)
+    pcall(vim.treesitter.start, args.buf)
+  end,
 })
 ----------------------------------------------------------------
 -- ATALHOS 

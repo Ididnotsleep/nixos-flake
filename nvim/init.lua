@@ -1,5 +1,6 @@
-require('config.options')     -- primeiro: define o leader
-require('plugins')            -- instala e configura os plugins
-require('config.keymaps')     -- depois dos plugins (usa o fzf-lua)
+require('config.options')     -- leader
+require('plugins')            -- plugins
+require('config.keymaps')     -- binds
 require('config.autocmds')
+require('config.completion')
 require('config.lsp')

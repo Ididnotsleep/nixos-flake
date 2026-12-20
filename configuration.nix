@@ -8,7 +8,7 @@
       ./boot.nix
       ./hyprland.nix
       ./discord.nix
-      ./steam.nix
+      ./gaming.nix
       ./browser.nix
       ./artcraft.nix
       ./foundry.nix
@@ -18,6 +18,7 @@
       ./tapes.nix
       ./filemanager.nix
       ./terminal.nix
+      ./windows.nix
     ];
 
 
@@ -97,8 +98,8 @@
      wget
      git
      home-manager
-     (bottles.override { removeWarningPopup = true;})
-   ];
+        
+  ]; 
 
      system.stateVersion = "26.05"; 
 }

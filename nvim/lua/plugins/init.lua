@@ -1,0 +1,6 @@
+require('plugins.devicons')
+require('plugins.colorscheme')
+require('plugins.fzf')
+require('plugins.lualine')
+require('plugins.which-key')
+require('plugins.treesitter')

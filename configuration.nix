@@ -19,6 +19,8 @@
       ./filemanager.nix
       ./terminal.nix
       ./windows.nix
+      ./media.nix
+      ./torrent.nix
     ];
 
 
@@ -98,7 +100,8 @@
      wget
      git
      home-manager
-        
+     pkgs.exfatprogs
+     pkgs.parted
   ]; 
 
      system.stateVersion = "26.05"; 

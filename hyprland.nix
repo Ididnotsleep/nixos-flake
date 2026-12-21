@@ -33,12 +33,8 @@
       wl-clipboard
       cliphist
 
-
-
       networkmanagerapplet
-
-      pavucontrol
-
+      
       playerctl
    ];
  } 

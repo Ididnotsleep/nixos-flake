@@ -49,6 +49,7 @@ local shot = "/home/mastermind/nixos-flake/scripts/screenshot.sh"
 -- See https://wiki.hypr.land/configuring/core/environment-variables/
 
 hl.env("XCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("HYPRCURSOR_SIZE", "24")
 
 

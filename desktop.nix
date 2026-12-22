@@ -1,17 +1,29 @@
 { pkgs, ... }:
 
 {
-  services.xserver.enable = true;
+  services.xserver.enable = true;              
   services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;   
+  services.displayManager.defaultSession = "hyprland-uwsm";
   services.printing.enable = true;
 
-    # stores app credentials
-#services.gnome.gnome-keyring.enable = true;
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.sddm.enableGnomeKeyring = true;
+  programs.seahorse.enable = true;
 
-  # GUI to inspect, unlock or reset the keyring
-  #programs.seahorse.enable = true;
+  # File chooser portal for GTK and Firefox-based apps
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  };
 
-  # Unlock the keyring with your login password (SDDM login)
-  #environment.systemPackages = [ pkgs.seahorse ];
- }
+  fonts.enableDefaultPackages = true;
+  fonts.packages = with pkgs; [
+    noto-fonts
+    noto-fonts-color-emoji
+  ];
+
+  environment.systemPackages = with pkgs; [
+    xdg-utils            
+    adwaita-icon-theme   
+  ];
+}

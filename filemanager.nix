@@ -18,7 +18,8 @@
     settings."org/gnome/desktop/interface" = {
       gtk-theme = "Nordic-bluish-accent";
       color-scheme = "prefer-dark";
-      # icon-theme = "Adwaita";   # só depois de instalar o conjunto de ícones
+      icon-theme = "Adwaita";
+      cursor-theme = "Adwaita";
     };
   }
 ];

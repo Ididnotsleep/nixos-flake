@@ -3,7 +3,7 @@
 {
   programs.neovim = {
     enable = true;
-    defaultEditor = true;   #EDITOR=nvim
+    defaultEditor = true;       
     viAlias = true;
     vimAlias = true;
   };
@@ -12,11 +12,7 @@
   environment.systemPackages = with pkgs; [
     lua-language-server
     nil           
-    ripgrep       
-    fd
     gcc
-    fzf
-    bat
     tree-sitter
   ];
 }

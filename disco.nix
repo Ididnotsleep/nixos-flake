@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   boot.supportedFilesystems = [ "ntfs" ];
@@ -15,4 +15,6 @@
       "gid=100"
     ];
   };
+
+   environment.systemPackages = with pkgs; [ exfatprogs parted ];
 }

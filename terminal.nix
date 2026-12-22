@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  # Shell 
+
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
@@ -9,8 +9,15 @@
     '';
   };
 
-  # Prompt
   programs.starship.enable = true;
   
   programs.zoxide.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    wget
+    ripgrep   # Text search
+    fd        # finding stuff
+    fzf       # fuzzy finder
+    bat       # colorful cat
+  ];
 }

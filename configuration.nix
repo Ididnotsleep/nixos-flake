@@ -12,7 +12,7 @@
     ./artcraft.nix
     ./foundry.nix
     ./disco.nix
-    ./gc.nix
+    ./maintenance.nix
     ./nvim.nix
     ./tapes.nix
     ./filemanager.nix
@@ -21,12 +21,12 @@
     ./media.nix
     ./torrent.nix
     ./audio.nix
-    ./nix.nix
-    ./base.nix
+    ./nix.nix   
     ./locale.nix
     ./networking.nix
     ./users.nix
     ./desktop.nix
+    ./git.nix
   ];
    
   system.stateVersion = "26.05"; 

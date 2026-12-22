@@ -2,5 +2,5 @@
 
 {
   # Proton VPN official GTK client 
-  environment.systemPackages = [ pkgs.protonvpn-gui ];
+  environment.systemPackages = [ pkgs.proton-vpn ];
 }

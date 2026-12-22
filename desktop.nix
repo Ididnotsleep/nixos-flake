@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   services.xserver.enable = true;
@@ -13,5 +13,5 @@
   programs.seahorse.enable = true;
 
   # Unlock the keyring with your login password (SDDM login)
-  security.pam.services.sddm.enableGnomeKeyring = true;
-}
+  environment.systemPackages = [ pkgs.seahorse ];
+ }

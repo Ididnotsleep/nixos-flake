@@ -1,3 +1,14 @@
+/* Nord palette */
+@define-color nord0 #2E3440;
+@define-color nord1 #3B4252;
+@define-color nord3 #4C566A;
+@define-color nord4 #D8DEE9;
+@define-color nord6 #ECEFF4;
+@define-color nord8 #88C0D0;
+@define-color nord11 #BF616A;
+@define-color nord13 #EBCB8B;
+@define-color nord14 #A3BE8C;
+
 * {
   font-family: "JetBrainsMono Nerd Font", sans-serif;
   font-size: 13px;
@@ -5,43 +16,34 @@
 }
 
 window#waybar {
-  background: rgba(26, 26, 26, 0.85);
-  color: #e0e0e0;
+  background: alpha(@nord0, 0.85);
+  color: @nord4;
 }
 
 #workspaces button {
   padding: 0 8px;
   margin: 4px 2px;
-  color: #a0a0a0;
+  color: @nord3;
   background: transparent;
   border: none;
   border-radius: 6px;
 }
 
-#workspaces button:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-#workspaces button.active {
-  color: #ffffff;
-  background: rgba(51, 204, 255, 0.35);
-}
-
-#workspaces button.urgent {
-  background: rgba(255, 85, 85, 0.5);
-}
+#workspaces button:hover  { background: alpha(@nord4, 0.1); }
+#workspaces button.active { color: @nord6; background: alpha(@nord8, 0.35); }
+#workspaces button.urgent { background: alpha(@nord11, 0.5); }
 
 #clock, #pulseaudio, #network, #cpu, #memory, #tray, #window {
   padding: 0 10px;
   margin: 4px 0;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
+  background: alpha(@nord1, 0.8);
 }
 
-#pulseaudio.muted {
-  color: #888888;
-}
+#pulseaudio.muted         { color: @nord3; }
+#network.disconnected     { color: @nord11; }
 
-#network.disconnected {
-  color: #ff5555;
-}
+
+#clock  { color: @nord8; }
+#cpu    { color: @nord13; }
+#memory { color: @nord14; }

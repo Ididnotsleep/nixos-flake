@@ -1,9 +1,9 @@
-# base 
-
+# Colors
 font=monospace 11
-background-color=#1a1a1ad9
-text-color=#e0e0e0
-border-color=#33ccff
+background-color=#2E3440ee
+text-color=#ECEFF4
+border-color=#88C0D0
+progress-color=over #434C5E
 border-size=2
 border-radius=10
 padding=12
@@ -18,5 +18,5 @@ layer=overlay
 
 # Urgent
 [urgency=high]
-border-color=#ff5555
+border-color=#BF616A
 default-timeout=0

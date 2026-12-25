@@ -16,15 +16,15 @@
 }
 
 window#waybar {
-  background: alpha(@nord0, 0.85);
+  background: transparent;
   color: @nord4;
 }
 
 #workspaces button {
-  padding: 0 8px;
-  margin: 4px 2px;
+  padding: 0 4px;
+  margin: 4px 0px;
   color: @nord3;
-  background: transparent;
+  background: alpha(@nord8, 0.4);  
   border: none;
   border-radius: 6px;
 }
@@ -47,3 +47,9 @@ window#waybar {
 #clock  { color: @nord8; }
 #cpu    { color: @nord13; }
 #memory { color: @nord14; }
+#temperature          { color: @nord14; }
+#temperature.warning  { color: @nord13; }
+#temperature.critical { color: @nord11; }
+#custom-gpu          { color: @nord8; }
+#custom-gpu.warning  { color: @nord13; }
+#custom-gpu.critical { color: @nord11; }

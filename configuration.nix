@@ -29,6 +29,7 @@
     ./git.nix
     ./vpn.nix
     ./mail.nix
+    ./monitoring.nix
   ];
    
   system.stateVersion = "26.05"; 

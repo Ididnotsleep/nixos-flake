@@ -4,17 +4,20 @@
   "height": 34,
   "spacing": 6,
   "reload_style_on_change": true,
+  "margin-top": 3,
+  "margin-left": 10,
+  "margin-right": 10,
 
   "modules-left":   ["hyprland/workspaces", "hyprland/window"],
   "modules-center": ["clock"],
-  "modules-right":  ["pulseaudio", "network", "cpu", "memory", "tray"],
+  "modules-right":  ["tray", "network", "cpu", "temperature", "custom/gpu", "memory", "pulseaudio"],
 
   "hyprland/workspaces": {
     "format": "{id}"
   },
 
   "hyprland/window": {
-    "max-length": 50
+    "max-length": 25
   },
 
   "clock": {
@@ -22,8 +25,20 @@
     "format-alt": "{:%A, %d de %B de %Y}",
     "tooltip-format": "<tt>{calendar}</tt>"
   },
+  
+  "temperature": {
+     "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+     "input-filename": "temp1_input",
+     "warning-threshold": 70,       // adjust to your CPU model
+     "critical-threshold": 85,
+     "format": "\uf2c9 {temperatureC}°C",
+     "format-warning": "\uf2c8 {temperatureC}°C",
+     "format-critical": "\uf2c7 {temperatureC}°C",
+     "interval": 5,
+     "on-click": "kitty btop"       // click opens a monitor in a terminal
+  },
 
-  "pulseaudio": {
+    "pulseaudio": {
     "format": "{icon} {volume}%",
     "format-muted": "\uf026 mudo",
     "format-icons": { "default": ["\uf027", "\uf028"] },
@@ -42,6 +57,14 @@
 
   "cpu":    { "format": "\uf2db {usage}%" },
   "memory": { "format": "RAM {percentage}%" },
+
+  "custom/gpu": {
+    "exec": "/home/mastermind/nixos-flake/scripts/gpu-status.sh",
+    "return-type": "json",
+    "interval": 3,
+    "format": "GPU {}",
+    "on-click": "kitty btop"
+  },
 
   "tray": { "spacing": 10 }
 }

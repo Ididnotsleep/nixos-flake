@@ -5,5 +5,7 @@
     mkvtoolnix   # mkvmerge
     ffmpeg 
     vlc
+    obsidian
+    unrar
   ];
 }

@@ -10,7 +10,7 @@
 
   "modules-left":   ["hyprland/workspaces", "hyprland/window"],
   "modules-center": ["clock"],
-  "modules-right":  ["tray", "network", "cpu", "temperature", "custom/gpu", "memory", "pulseaudio"],
+  "modules-right":  ["tray", "custom/vpn", "network", "cpu", "temperature", "custom/gpu", "memory", "pulseaudio"],
 
   "hyprland/workspaces": {
     "format": "{id}"
@@ -38,6 +38,16 @@
      "on-click": "kitty btop"       // click opens a monitor in a terminal
   },
 
+  "custom/vpn": {
+     "exec": "/home/mastermind/nixos-flake/scripts/vpn-status.sh",
+     "return-type": "json",
+     "interval": 10,
+     "signal": 8,
+     "format": "{}",
+     "on-click": "/home/mastermind/nixos-flake/scripts/vpn-toggle.sh",
+     "on-click-right": "/home/mastermind/nixos-flake/scripts/vpn-menu.sh"
+  },
+
     "pulseaudio": {
     "format": "{icon} {volume}%",
     "format-muted": "\uf026 mudo",
@@ -48,6 +58,7 @@
   },
 
   "network": {
+    "interface": "enp7s0",
     "format-wifi": "\uf1eb {essid}",
     "format-ethernet": "\uf1e6 {ipaddr}",
     "format-disconnected": "\uf071 offline",

@@ -33,7 +33,8 @@ window#waybar {
 #workspaces button.active { color: @nord6; background: alpha(@nord8, 0.35); }
 #workspaces button.urgent { background: alpha(@nord11, 0.5); }
 
-#clock, #pulseaudio, #network, #cpu, #memory, #tray, #window {
+#clock, #pulseaudio, #network, #cpu, #temperature, #memory,
+#custom-gpu, #custom-vpn, #tray, #window {
   padding: 0 10px;
   margin: 4px 0;
   border-radius: 6px;
@@ -53,3 +54,6 @@ window#waybar {
 #custom-gpu          { color: @nord8; }
 #custom-gpu.warning  { color: @nord13; }
 #custom-gpu.critical { color: @nord11; }
+#custom-vpn              { color: @nord3; }
+#custom-vpn.connected    { color: @nord14; }
+#custom-vpn.disconnected { color: @nord11; }

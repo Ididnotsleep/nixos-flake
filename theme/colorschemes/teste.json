@@ -1,0 +1,9 @@
+{
+  "special": { "background": "#3A0040", "foreground": "#FFFF00", "cursor": "#FFFF00" },
+  "colors": {
+    "color0": "#800080", "color1": "#FF0000", "color2": "#00FF00", "color3": "#FFA500",
+    "color4": "#0000FF", "color5": "#FF00FF", "color6": "#00FF00", "color7": "#FFFFFF",
+    "color8": "#800080", "color9": "#FF0000", "color10": "#00FF00", "color11": "#FFA500",
+    "color12": "#0000FF", "color13": "#FF00FF", "color14": "#00FF00", "color15": "#FFFFFF"
+  }
+}

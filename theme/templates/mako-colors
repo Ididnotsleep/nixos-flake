@@ -1,0 +1,15 @@
+
+background-color={{background}}ee
+text-color={{foreground}}
+progress-color=over {{color6}}
+border-color={{color6}}
+
+[urgency=low]
+border-color={{color8}}
+
+[urgency=normal]
+border-color={{color6}}
+
+[urgency=critical]
+border-color={{color1}}
+progress-color=over {{color1}}

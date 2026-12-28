@@ -3,3 +3,4 @@ hyprlock = { template = "hyprlock-colors.conf", target = "~/.local/state/theme/h
 waybar = { template = "waybar-colors.css", target = "~/.local/state/theme/waybar-colors.css" }
 mako = { template = "mako-colors", target = "~/.local/state/theme/mako-colors" }
 kitty = { template = "kitty-colors.conf", target = "~/.local/state/theme/kitty-colors.conf" }
+hypr = { template = "hypr-colors.lua", target = "~/.local/state/theme/hypr-colors.lua" }

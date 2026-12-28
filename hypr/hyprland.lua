@@ -126,6 +126,11 @@ hl.config({
     },
 })
 
+local theme_ok, theme_err = pcall(require, "/home/mastermind/.local/state/theme/hypr-colors.lua")
+if not theme_ok then
+    print("theme colors not loaded: " .. tostring(theme_err))
+end
+
 -- Default curves and animations, see https://wiki.hypr.land/configuring/core/animations/
 hl.curve("easeOutQuint",   { type = "bezier", points = { {0.23, 1},    {0.32, 1}    } })
 hl.curve("easeInOutCubic", { type = "bezier", points = { {0.65, 0.05}, {0.36, 1}    } })

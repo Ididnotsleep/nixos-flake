@@ -1,0 +1,3 @@
+[templates]
+hyprlock = { template = "hyprlock-colors.conf", target = "~/.local/state/theme/hyprlock-colors.conf" }
+waybar = { template = "waybar-colors.css", target = "~/.local/state/theme/waybar-colors.css" }

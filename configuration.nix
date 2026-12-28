@@ -30,6 +30,7 @@
     ./vpn.nix
     ./mail.nix
     ./monitoring.nix
+    ./theme.nix
   ];
    
   system.stateVersion = "26.05"; 

@@ -1,13 +1,5 @@
 /* Nord palette */
-@define-color nord0 #2E3440;
-@define-color nord1 #3B4252;
-@define-color nord3 #4C566A;
-@define-color nord4 #D8DEE9;
-@define-color nord6 #ECEFF4;
-@define-color nord8 #88C0D0;
-@define-color nord11 #BF616A;
-@define-color nord13 #EBCB8B;
-@define-color nord14 #A3BE8C;
+@import "/home/mastermind/.local/state/theme/waybar-colors.css";
 
 * {
   font-family: "JetBrainsMono Nerd Font", sans-serif;
@@ -17,43 +9,43 @@
 
 window#waybar {
   background: transparent;
-  color: @nord4;
+  color:@text;
 }
 
 #workspaces button {
   padding: 0 4px;
   margin: 4px 0px;
-  color: @nord3;
-  background: alpha(@nord8, 0.4);  
+  color:@muted;
+  background: alpha(@accent, 0.4);  
   border: none;
   border-radius: 6px;
 }
 
-#workspaces button:hover  { background: alpha(@nord4, 0.1); }
-#workspaces button.active { color: @nord6; background: alpha(@nord8, 0.35); }
-#workspaces button.urgent { background: alpha(@nord11, 0.5); }
+#workspaces button:hover  { background: alpha(@text, 0.1); }
+#workspaces button.active { color: @text_hi; background: alpha(@accent, 0.35); }
+#workspaces button.urgent { background: alpha(@error, 0.5); }
 
 #clock, #pulseaudio, #network, #cpu, #temperature, #memory,
 #custom-gpu, #custom-vpn, #tray, #window {
   padding: 0 10px;
   margin: 4px 0;
   border-radius: 6px;
-  background: alpha(@nord1, 0.8);
+  background: alpha(@surface, 0.8);
 }
 
-#pulseaudio.muted         { color: @nord3; }
-#network.disconnected     { color: @nord11; }
+#pulseaudio.muted         { color: @muted; }
+#network.disconnected     { color: @error; }
 
 
-#clock  { color: @nord8; }
-#cpu    { color: @nord13; }
-#memory { color: @nord14; }
-#temperature          { color: @nord14; }
-#temperature.warning  { color: @nord13; }
-#temperature.critical { color: @nord11; }
-#custom-gpu          { color: @nord8; }
-#custom-gpu.warning  { color: @nord13; }
-#custom-gpu.critical { color: @nord11; }
-#custom-vpn              { color: @nord3; }
-#custom-vpn.connected    { color: @nord14; }
-#custom-vpn.disconnected { color: @nord11; }
+#clock  { color: @accent; }
+#cpu    { color: @warn; }
+#memory { color: @ok; }
+#temperature          { color: @ok; }
+#temperature.warning  { color: @warn; }
+#temperature.critical { color: @error; }
+#custom-gpu          { color: @accent; }
+#custom-gpu.warning  { color: @warn; }
+#custom-gpu.critical { color: @error; }
+#custom-vpn              { color: @muted; }
+#custom-vpn.connected    { color: @ok; }
+#custom-vpn.disconnected { color: @error; }

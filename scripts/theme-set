@@ -1,0 +1,23 @@
+set -eu
+state="$HOME/.local/state/theme"
+dir="$HOME/.config/wallust"
+mkdir -p "$state"
+
+case "${1:-}" in
+  --list)
+    ls "$dir/colorschemes" | sed 's/\.json$//'
+    exit 0 ;;
+  --image)
+    wallust run "$2"
+    echo "image:$2" > "$state/palette" ;;
+  "")
+    echo "usage: theme-set <name> | --image <file> | --list" >&2
+    exit 1 ;;
+  *)
+    wallust cs --format pywal "$dir/colorschemes/$1.json"
+    echo "scheme:$1" > "$state/palette" ;;
+esac
+
+
+
+

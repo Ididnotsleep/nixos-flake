@@ -14,23 +14,23 @@
 # Note: These hotkeys should be unique.
 
 #-- Basic Actions
-confirm = ['enter', 'right', 'l']
+confirm = ['l', 'enter']
 cd_quit = ['Q', '']
 quit = ['q', 'esc']
 
 #-- Navigation
-list_down = ['down', 'j']
-list_up = ['up', 'k']
-page_down = ['pgdown','']
-page_up = ['pgup','']
+list_down = ['j', 'down']
+list_up = ['k', 'up']
+page_down = ['alt+j','pgdown']
+page_up = ['alt+k','pgup']
 
 #-- File Panel Controls
 close_file_panel = ['w', '']
 create_new_file_panel = ['n', '']
-next_file_panel = ['tab', 'L']
-open_sort_options_menu = ['o', '']
-pinned_directory = ['P', '']
-previous_file_panel = ['shift+left', 'H']
+next_file_panel = ['tab', '']
+open_sort_options_menu = ['alt+s', 'o']
+pinned_directory = ['b', 'P']
+previous_file_panel = ['shift+tab', 'H']
 split_file_panel = ['N', '']
 toggle_file_preview_panel = ['f', '']
 toggle_reverse_sort = ['R', '']
@@ -61,11 +61,11 @@ open_file_with_editor = ['e', '']
 
 #-- Other Actions
 change_panel_mode = ['v', '']
-copy_path = ['ctrl+p', '']
+copy_path = ['alt+y', 'ctrl+p']
 copy_present_working_directory = ['c', '']
 open_command_line = [':', '']
 open_help_menu = ['?', '']
-open_spf_prompt = ['>', '']
+open_spf_prompt = ['alt+g', '>']
 open_zoxide = ['z', '']
 toggle_dot_file = ['.', '']
 toggle_footer = ['F', '']
@@ -88,7 +88,7 @@ cancel_typing = ['ctrl+c', 'esc']
 
 #-- Normal Mode Actions
 parent_directory = ['h', 'left', 'backspace']
-search_bar = ['/', '']
+search_bar = ['ctrl+f', '/']
 
 #-- Selection Mode Actions
 file_panel_select_mode_items_select_down = ['shift+down', 'J']

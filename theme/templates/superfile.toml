@@ -1,0 +1,59 @@
+code_syntax_highlight = "nord"
+
+full_screen_fg = "{{foreground}}"
+full_screen_bg = "{{background}}"
+
+# Gradient accepts exactly two colors
+gradient_color = ["{{color4}}", "{{color6}}"]
+
+file_panel_fg = "{{foreground}}"
+file_panel_bg = "{{background}}"
+
+file_panel_border = "{{color8}}"
+file_panel_border_active = "{{color6}}"
+
+file_panel_top_directory_icon = "{{color4}}"
+file_panel_top_path = "{{color6}}"
+
+file_panel_item_selected_fg = "{{color15}}"
+file_panel_item_selected_bg = "{{color0}}"
+
+footer_fg = "{{foreground}}"
+footer_bg = "{{background}}"
+
+footer_border = "{{color8}}"
+footer_border_active = "{{color6}}"
+
+
+sidebar_fg = "{{foreground}}"
+sidebar_bg = "{{background}}"
+
+sidebar_title = "{{color6}}"
+
+sidebar_border = "{{color8}}"
+sidebar_border_active = "{{color6}}"
+
+sidebar_item_selected_fg = "{{color15}}"
+sidebar_item_selected_bg = "{{color0}}"
+
+sidebar_divider = "{{color8}}"
+
+modal_fg = "{{foreground}}"
+modal_bg = "{{background}}"
+
+modal_border_active = "{{color6}}"
+
+modal_cancel_fg = "{{background}}"
+modal_cancel_bg = "{{color1}}"
+
+modal_confirm_fg = "{{background}}"
+modal_confirm_bg = "{{color2}}"
+
+help_menu_hotkey = "{{color6}}"
+help_menu_title = "{{color5}}"
+
+cursor = "{{color6}}"
+correct = "{{color2}}"
+error = "{{color1}}"
+hint = "{{color4}}"
+cancel = "{{color3}}"

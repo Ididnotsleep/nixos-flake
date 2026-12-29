@@ -13,11 +13,11 @@
 
 #-- File Editor
 # Default: $EDITOR
-editor = ""
+editor = "nvim"
 
 #-- Directory Editor
 # 
-dir_editor = ""
+dir_editor = "nvim"
 
 #-- Auto check for update
 auto_check_update = true
@@ -54,7 +54,7 @@ file_size_use_si = false
 #-- Default File Sort Type
 # (0: Name, 1: Size, 2: Date Modified, 3: Type, 4: Natural).
 # Natural sort treats numeric sequences as numbers (e.g., file2 before file10).
-default_sort_type = 0
+default_sort_type = 4
 
 #-- Sort Order Reversing
 # true: Descending.
@@ -82,7 +82,7 @@ ignore_missing_fields = false
 
 #-- File Panel Extra Columns Count
 # Count of extra columns in file panel in addition to file name. When option equal 0 then feature is disabled.
-file_panel_extra_columns = 0
+file_panel_extra_columns = 2
 
 #-- File name width in File Panel
 # Percentage of file panel width allocated to file names (25-100). Higher values give more space to names, less to extra columns.
@@ -95,11 +95,11 @@ file_panel_name_percent = 50
 
 #-- Theme
 # Put your theme's name here!
-theme = "nord"
+theme = "wallust"
 
 #-- Code Previewer
 # Whether to use the builtin syntax highlighting with chroma or use bat. Values: "" for builtin chroma, "bat" for bat
-code_previewer = ""
+code_previewer = "bat"
 
 #-- Nerd Fonts Support
 # Whether to enable support for Nerd Fonts symbols.
@@ -124,7 +124,7 @@ file_preview_width = 0
 #-- File Preview Border
 # Enable border around the file preview panel for better visual separation.
 # Default: false (no border)
-enable_file_preview_border = false
+enable_file_preview_border = true
 
 #-- Sidebar Width
 # If you don't want to display the sidebar, you can input 0 directly.
@@ -160,7 +160,7 @@ border_middle_right = '┤'
 
 #-- Detailed Metadata
 # Requires: exiftool
-metadata = false
+metadata = true
 
 #-- MD5 Checksum Generation
 # Requires: md5sum
@@ -168,7 +168,7 @@ enable_md5_checksum = false
 #
 #-- Zoxide Support - Smart directory navigation!
 # Requires: zoxide
-zoxide_support = false
+zoxide_support = true
 
 #-- File opening rules
 # Map file extensions to commands used to open them.
@@ -179,3 +179,14 @@ zoxide_support = false
 #   pdf = "zathura"
 #   conf = "nvim"
 [open_with]
+
+nix = "nvim"
+lua = "nvim"
+toml = "nvim"
+json = "nvim"
+yaml = "nvim"
+yml = "nvim"
+conf = "nvim"
+css = "nvim"
+fish = "nvim"
+sh = "nvim"

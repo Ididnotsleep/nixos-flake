@@ -32,6 +32,9 @@
 
   environment.systemPackages = with pkgs; [
     superfile
-    nordic        
+    nordic 
+    exiftool
+    poppler-utils
+    ghostscript
   ];
 }

@@ -5,3 +5,4 @@ mako = { template = "mako-colors", target = "~/.local/state/theme/mako-colors" }
 kitty = { template = "kitty-colors.conf", target = "~/.local/state/theme/kitty-colors.conf" }
 hypr = { template = "hypr-colors.lua", target = "~/.local/state/theme/hypr-colors.lua" }
 btop = { template = "btop.theme", target = "~/.config/btop/themes/wallust.theme" }
+superfile = { template = "superfile.toml", target = "~/.local/state/theme/superfile.toml" }

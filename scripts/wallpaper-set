@@ -1,21 +1,29 @@
-#!/usr/bin/env bash
 
+#!/usr/bin/env bash
 set -Eeuo pipefail
 
 # ==========================================
 # WALLPAPER SET
-# Hyprpaper + Hyprlock
+# Hyprpaper + awww (MPVpaper planned)
 # ==========================================
 
 WALLPAPER_DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
 
 CURRENT_LINK="$STATE_DIR/current-wallpaper"
-FIT_MODE="${WALLPAPER_FIT_MODE:-cover}"
+AWWW_LINK="$STATE_DIR/current-awww"
+BACKEND_FILE="$STATE_DIR/wallpaper-backend"
 
-# ==========================================
-# FUNCTIONS
-# ==========================================
+FIT_MODE="${WALLPAPER_FIT_MODE:-cover}"
+TRANSITION="${WALLPAPER_TRANSITION:-fade}"
+DURATION="${WALLPAPER_TRANSITION_DURATION:-1.5}"
+
+ACTION="apply"
+LIST_CATEGORY="all"
+RANDOM_CATEGORY="static"
+BACKEND_OVERRIDE=""
+SELECTED_ARG=""
+TRANSITION_EXPLICIT=false
 
 die() {
     printf 'wallpaper-set: %s\n' "$*" >&2
@@ -23,158 +31,546 @@ die() {
 }
 
 usage() {
-    cat <<'EOF'
+    cat <<'USAGE'
 Usage:
-  wallpaper-set --list
-  wallpaper-set --current
-  wallpaper-set --random
   wallpaper-set <image>
+  wallpaper-set --random [static|animated|all]
+  wallpaper-set --list [static|animated|videos|all]
+  wallpaper-set --current
 
 Options:
-  --list       List available wallpapers
-  --current    Show the current wallpaper
-  --random     Select a random wallpaper
-  --help       Show this help
+  --backend <hyprpaper|awww>  Override automatic backend
+  --transition <type>         awww transition; also selects awww
+  --duration <seconds>        Transition duration (default: 1.5)
+  --fit-mode <mode>           Hyprpaper: cover, contain, tile, fill
+  --list [category]           List wallpapers (default: all)
+  --random [category]         Random wallpaper (default: static)
+  --current                   Show active backend and wallpaper
+  --help                      Show this help
+
+Automatic backend:
+  Static images -> Hyprpaper
+  GIF           -> awww
+  Videos        -> MPVpaper (not integrated yet)
 
 Examples:
-  wallpaper-set "Solar System.png"
-  wallpaper-set "Cat's Eye.jpg"
-  wallpaper-set --random
-EOF
+  wallpaper-set "Rings.jpg"
+  wallpaper-set "Raining Alley.gif"
+  wallpaper-set --random static
+  wallpaper-set --random animated
+  wallpaper-set --random all
+  wallpaper-set --transition wave "Rings.jpg"
+USAGE
 }
 
-find_wallpapers() {
-    find "$WALLPAPER_DIR" -maxdepth 1 -type f \
-        \( -iname '*.png' \
-        -o -iname '*.jpg' \
-        -o -iname '*.jpeg' \
-        -o -iname '*.webp' \
-        -o -iname '*.jxl' \) \
-        -print0 | sort -z
+is_category() {
+    [[ "$1" == static || "$1" == animated || \
+       "$1" == videos || "$1" == all ]]
 }
+
+# ==========================================
+# WALLPAPER DISCOVERY
+# ==========================================
+
+find_category() {
+    local category="$1"
+    local dir="$WALLPAPER_DIR/$1"
+
+    [[ -d "$dir" ]] || return 0
+
+    case "$category" in
+        static)
+            find "$dir" -maxdepth 1 -type f \
+                \( -iname '*.png' -o -iname '*.jpg' \
+                -o -iname '*.jpeg' -o -iname '*.webp' \
+                -o -iname '*.jxl' \) -print0 | sort -z
+            ;;
+        animated)
+            find "$dir" -maxdepth 1 -type f \
+                -iname '*.gif' -print0 | sort -z
+            ;;
+        videos)
+            find "$dir" -maxdepth 1 -type f \
+                \( -iname '*.mp4' -o -iname '*.mkv' \
+                -o -iname '*.webm' -o -iname '*.mov' \
+                -o -iname '*.m4v' -o -iname '*.avi' \) \
+                -print0 | sort -z
+            ;;
+    esac
+}
+
+list_wallpapers() {
+    local category item
+    local categories=(static animated videos)
+
+    if [[ "$1" == all ]]; then
+        for category in "${categories[@]}"; do
+            while IFS= read -r -d '' item; do
+                printf '%s\n' "${item#"$WALLPAPER_DIR"/}"
+            done < <(find_category "$category")
+        done
+    else
+        while IFS= read -r -d '' item; do
+            printf '%s\n' "${item#"$WALLPAPER_DIR"/}"
+        done < <(find_category "$1")
+    fi
+}
+
+random_wallpaper() {
+    local category="$1"
+    local item
+    local choices=()
+    local categories=(static animated)
+
+    if [[ "$category" == videos ]]; then
+        die "Videos require MPVpaper, not integrated yet"
+    elif [[ "$category" == all ]]; then
+        for category in "${categories[@]}"; do
+            while IFS= read -r -d '' item; do
+                choices+=("$item")
+            done < <(find_category "$category")
+        done
+    else
+        while IFS= read -r -d '' item; do
+            choices+=("$item")
+        done < <(find_category "$category")
+    fi
+
+    ((${#choices[@]} > 0)) ||
+        die "No wallpapers found in category: $category"
+
+    printf '%s\n' "${choices[RANDOM % ${#choices[@]}]}"
+}
+
+resolve_wallpaper() {
+    local candidate="$1"
+    local category item
+    local matches=()
+    local categories=(static animated videos)
+
+    [[ -f "$candidate" ]] && {
+        realpath -- "$candidate"
+        return
+    }
+
+    [[ -f "$WALLPAPER_DIR/$candidate" ]] && {
+        realpath -- "$WALLPAPER_DIR/$candidate"
+        return
+    }
+
+    # Allow bare filenames when their names are unique.
+    for category in "${categories[@]}"; do
+        while IFS= read -r -d '' item; do
+            if [[ "${item##*/}" == "$candidate" ]]; then
+                matches+=("$item")
+            fi
+        done < <(find_category "$category")
+    done
+
+    case "${#matches[@]}" in
+        0)
+            die "Wallpaper not found: $candidate"
+            ;;
+        1)
+            realpath -- "${matches[0]}"
+            ;;
+        *)
+            die "Ambiguous filename. Use its category path."
+            ;;
+    esac
+}
+
+backend_for_extension() {
+    case "${1,,}" in
+        png|jpg|jpeg|webp|jxl)
+            printf 'hyprpaper\n'
+            ;;
+        gif)
+            printf 'awww\n'
+            ;;
+        mp4|mkv|webm|mov|m4v|avi)
+            printf 'mpvpaper\n'
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+# ==========================================
+# BACKEND STATE
+# ==========================================
+
+set_active_backend() {
+    local tmp="$BACKEND_FILE.tmp.$$"
+
+    printf '%s\n' "$1" > "$tmp"
+    mv -f -- "$tmp" "$BACKEND_FILE"
+}
+
+# ==========================================
+# HYPRPAPER
+# ==========================================
+
+stop_hyprpaper() {
+    pgrep -x hyprpaper >/dev/null 2>&1 || return 0
+
+    printf 'Stopping Hyprpaper...\n'
+    pkill -x hyprpaper
+
+    for _ in {1..50}; do
+        pgrep -x hyprpaper >/dev/null 2>&1 || return 0
+        sleep 0.1
+    done
+
+    die "Hyprpaper did not stop"
+}
+
+start_hyprpaper() {
+    if ! pgrep -x hyprpaper >/dev/null 2>&1; then
+        printf 'Starting Hyprpaper...\n'
+
+        nohup hyprpaper \
+            >> "$STATE_DIR/hyprpaper.log" 2>&1 \
+            </dev/null &
+    fi
+
+    for _ in {1..50}; do
+        if hyprctl hyprpaper listactive >/dev/null 2>&1; then
+            return 0
+        fi
+        sleep 0.1
+    done
+
+    die "Hyprpaper IPC did not become available"
+}
+
+apply_hyprpaper() {
+    [[ "$selected" != *,* ]] ||
+        die "Hyprpaper does not support commas in wallpaper paths"
+
+    command -v hyprctl >/dev/null 2>&1 ||
+        die "hyprctl was not found"
+
+    command -v hyprpaper >/dev/null 2>&1 ||
+        die "hyprpaper was not found"
+
+    stop_awww
+    start_hyprpaper
+
+    local monitors=()
+
+    mapfile -t monitors < <(
+        hyprctl monitors 2>/dev/null |
+            awk '$1 == "Monitor" { print $2 }'
+    )
+
+    ((${#monitors[@]} > 0)) ||
+        die "No active monitors found"
+
+    for monitor in "${monitors[@]}"; do
+        hyprctl hyprpaper wallpaper \
+            "$monitor, $selected, $FIT_MODE" >/dev/null
+
+        printf 'Applied to %s\n' "$monitor"
+    done
+
+    ln -sfnT -- "$selected" "$CURRENT_LINK"
+    rm -f -- "$AWWW_LINK"
+
+    set_active_backend hyprpaper
+
+    printf '\nHyprpaper wallpaper: %s\n' \
+        "$(basename "$selected")"
+}
+
+# ==========================================
+# AWWW
+# ==========================================
+
+stop_awww() {
+    command -v awww >/dev/null 2>&1 || return 0
+    awww query >/dev/null 2>&1 || return 0
+
+    printf 'Stopping awww...\n'
+    awww kill
+
+    for _ in {1..50}; do
+        awww query >/dev/null 2>&1 || return 0
+        sleep 0.1
+    done
+
+    die "awww daemon did not stop"
+}
+
+start_awww() {
+    awww query >/dev/null 2>&1 && return 0
+
+    printf 'Starting awww daemon...\n'
+
+    nohup awww-daemon --no-cache \
+        >> "$STATE_DIR/awww-daemon.log" 2>&1 \
+        </dev/null &
+
+    for _ in {1..50}; do
+        awww query >/dev/null 2>&1 && return 0
+        sleep 0.1
+    done
+
+    die "awww daemon did not start"
+}
+
+apply_awww() {
+    command -v awww >/dev/null 2>&1 ||
+        die "awww was not found"
+
+    command -v awww-daemon >/dev/null 2>&1 ||
+        die "awww-daemon was not found"
+
+    local extension="${selected##*.}"
+    extension="${extension,,}"
+
+    # Keep a static image available for Hyprlock.
+    if [[ "$extension" == gif && ! -e "$CURRENT_LINK" ]]; then
+        die "Select a static wallpaper before using GIF"
+    fi
+
+    stop_hyprpaper
+    start_awww
+
+    local args=(
+        img
+        --transition-type "$TRANSITION"
+    )
+
+    if [[ "$TRANSITION" != none &&
+          "$TRANSITION" != simple ]]; then
+        args+=(--transition-duration "$DURATION")
+    fi
+
+    # No --outputs means all active outputs.
+    awww "${args[@]}" "$selected"
+
+    # A GIF does not replace Hyprlock's static background.
+    if [[ "$extension" != gif ]]; then
+        ln -sfnT -- "$selected" "$CURRENT_LINK"
+    fi
+
+    ln -sfnT -- "$selected" "$AWWW_LINK"
+
+    set_active_backend awww
+
+    printf '\nawww wallpaper: %s\n' \
+        "$(basename "$selected")"
+}
+
+# ==========================================
+# ARGUMENT PARSING
+# ==========================================
+
+while (($#)); do
+    case "$1" in
+        --backend)
+            (($# >= 2)) || die "Missing backend"
+            BACKEND_OVERRIDE="$2"
+            shift 2
+            ;;
+        --transition)
+            (($# >= 2)) || die "Missing transition"
+            TRANSITION="$2"
+            TRANSITION_EXPLICIT=true
+            shift 2
+            ;;
+        --duration)
+            (($# >= 2)) || die "Missing duration"
+            DURATION="$2"
+            shift 2
+            ;;
+        --fit-mode)
+            (($# >= 2)) || die "Missing fit mode"
+            FIT_MODE="$2"
+            shift 2
+            ;;
+        --list)
+            [[ "$ACTION" == apply ]] ||
+                die "Only one action can be selected"
+
+            ACTION=list
+            shift
+
+            if (($#)) && is_category "$1"; then
+                LIST_CATEGORY="$1"
+                shift
+            fi
+            ;;
+        --random)
+            [[ "$ACTION" == apply ]] ||
+                die "Only one action can be selected"
+
+            ACTION=random
+            shift
+
+            if (($#)) && is_category "$1"; then
+                RANDOM_CATEGORY="$1"
+                shift
+            fi
+            ;;
+        --current)
+            [[ "$ACTION" == apply ]] ||
+                die "Only one action can be selected"
+            ACTION=current
+            shift
+            ;;
+        --help|-h)
+            usage
+            exit 0
+            ;;
+        --)
+            shift
+            while (($#)); do
+                [[ -z "$SELECTED_ARG" ]] ||
+                    die "Only one wallpaper can be selected"
+                SELECTED_ARG="$1"
+                shift
+            done
+            ;;
+        -*)
+            die "Unknown option: $1"
+            ;;
+        *)
+            [[ -z "$SELECTED_ARG" ]] ||
+                die "Only one wallpaper can be selected"
+            SELECTED_ARG="$1"
+            shift
+            ;;
+    esac
+done
 
 # ==========================================
 # VALIDATION
 # ==========================================
-
-[[ -d "$WALLPAPER_DIR" ]] ||
-    die "Wallpaper directory not found: $WALLPAPER_DIR"
 
 case "$FIT_MODE" in
     cover|contain|tile|fill) ;;
     *) die "Invalid fit mode: $FIT_MODE" ;;
 esac
 
-# ==========================================
-# ARGUMENTS
-# ==========================================
-
-case "${1:-}" in
-    --help|-h)
-        usage
-        exit 0
-        ;;
-
-    --list)
-        find_wallpapers |
-            while IFS= read -r -d '' file; do
-                basename "$file"
-            done
-        exit 0
-        ;;
-
-    --current)
-        [[ -L "$CURRENT_LINK" ]] ||
-            die "No current wallpaper link found"
-
-        readlink -f "$CURRENT_LINK"
-        exit 0
-        ;;
-
-    --random)
-        mapfile -d '' -t wallpapers < <(find_wallpapers)
-
-        ((${#wallpapers[@]} > 0)) ||
-            die "No wallpapers found"
-
-        selected="${wallpapers[RANDOM % ${#wallpapers[@]}]}"
-        ;;
-
-    "")
-        usage
-        exit 1
-        ;;
-
-    *)
-        candidate="$1"
-
-        if [[ -f "$candidate" ]]; then
-            selected="$candidate"
-        elif [[ -f "$WALLPAPER_DIR/$candidate" ]]; then
-            selected="$WALLPAPER_DIR/$candidate"
-        else
-            die "Wallpaper not found: $candidate"
-        fi
-        ;;
+case "$TRANSITION" in
+    none|simple|fade|left|right|top|bottom|wipe|wave|grow|center|any|outer|random) ;;
+    *) die "Invalid transition: $TRANSITION" ;;
 esac
 
-# ==========================================
-# FILE VALIDATION
-# ==========================================
-
-selected="$(realpath -- "$selected")"
-
-extension="${selected,,}"
-
-case "$extension" in
-    *.png|*.jpg|*.jpeg|*.webp|*.jxl) ;;
-    *) die "Unsupported image format: $selected" ;;
-esac
-
-# Commas are used as delimiters in Hyprpaper IPC.
-[[ "$selected" != *,* ]] ||
-    die "Wallpaper path cannot contain commas"
-
-# ==========================================
-# UPDATE CURRENT WALLPAPER
-# ==========================================
+[[ "$DURATION" =~ ^[0-9]+([.][0-9]+)?$ ]] ||
+    die "Invalid transition duration: $DURATION"
 
 mkdir -p "$STATE_DIR"
 
-ln -sfnT -- "$selected" "$CURRENT_LINK"
-
 # ==========================================
-# APPLY THROUGH HYPRPAPER IPC
+# ACTIONS
 # ==========================================
 
-if ! command -v hyprctl >/dev/null 2>&1; then
-    printf 'Wallpaper saved, but hyprctl is unavailable.\n'
-    exit 0
+case "$ACTION" in
+    current)
+        recorded_backend=""
+
+        [[ -f "$BACKEND_FILE" ]] &&
+            recorded_backend="$(<"$BACKEND_FILE")"
+
+        # Prefer the backend actually running in this session.
+        if [[ "$recorded_backend" == awww ]] &&
+           awww query >/dev/null 2>&1 &&
+           [[ -e "$AWWW_LINK" ]]; then
+
+            current_link="$AWWW_LINK"
+            backend=awww
+
+        elif pgrep -x hyprpaper >/dev/null 2>&1 &&
+             [[ -e "$CURRENT_LINK" ]]; then
+
+            current_link="$CURRENT_LINK"
+            backend=hyprpaper
+
+        elif [[ "$recorded_backend" == awww &&
+                -e "$AWWW_LINK" ]]; then
+
+            current_link="$AWWW_LINK"
+            backend=awww
+
+        elif [[ -e "$CURRENT_LINK" ]]; then
+            current_link="$CURRENT_LINK"
+            backend="last static selection"
+
+        else
+            die "No current wallpaper found"
+        fi
+
+        printf 'Backend: %s\nWallpaper: %s\n' \
+            "$backend" "$(readlink -f "$current_link")"
+        exit 0
+        ;;
+    list)
+        [[ -d "$WALLPAPER_DIR" ]] ||
+            die "Wallpaper directory not found"
+
+        list_wallpapers "$LIST_CATEGORY"
+        exit 0
+        ;;
+    random|apply) ;;
+esac
+
+[[ -d "$WALLPAPER_DIR" ]] ||
+    die "Wallpaper directory not found: $WALLPAPER_DIR"
+
+if [[ "$ACTION" == random ]]; then
+    [[ -z "$SELECTED_ARG" ]] ||
+        die "Do not provide a filename with --random"
+
+    selected="$(random_wallpaper "$RANDOM_CATEGORY")"
+else
+    [[ -n "$SELECTED_ARG" ]] ||
+        die "No wallpaper selected"
+
+    selected="$(resolve_wallpaper "$SELECTED_ARG")"
 fi
 
-monitors="$(
-    hyprctl monitors 2>/dev/null |
-        awk '$1 == "Monitor" { print $2 }'
-)" || true
+extension="${selected##*.}"
+extension="${extension,,}"
 
-if [[ -z "$monitors" ]]; then
-    printf 'Wallpaper saved for the next Hyprpaper startup.\n'
-    exit 0
+detected_backend="$(
+    backend_for_extension "$extension"
+)" || die "Unsupported wallpaper format: .$extension"
+
+# MPVpaper will be integrated in the next stage.
+if [[ "$detected_backend" == mpvpaper ]]; then
+    die "Video wallpapers are not enabled yet; MPVpaper is the next stage"
 fi
 
-if ! hyprctl hyprpaper listactive >/dev/null 2>&1; then
-    printf 'Wallpaper saved, but Hyprpaper IPC is unavailable.\n'
-    exit 0
+if [[ -n "$BACKEND_OVERRIDE" ]]; then
+    case "$BACKEND_OVERRIDE" in
+        hyprpaper|awww)
+            backend="$BACKEND_OVERRIDE"
+            ;;
+        mpvpaper)
+            die "MPVpaper has not been integrated yet"
+            ;;
+        *)
+            die "Invalid backend: $BACKEND_OVERRIDE"
+            ;;
+    esac
+elif [[ "$TRANSITION_EXPLICIT" == true ]]; then
+    backend=awww
+else
+    backend="$detected_backend"
 fi
 
-while IFS= read -r monitor; do
-    [[ -n "$monitor" ]] || continue
+case "$backend" in
+    hyprpaper)
+        [[ "$detected_backend" == hyprpaper ]] ||
+            die "Hyprpaper supports static images only"
+        apply_hyprpaper
+        ;;
+    awww)
+        apply_awww
+        ;;
+esac
 
-    hyprctl hyprpaper wallpaper \
-        "$monitor, $selected, $FIT_MODE" >/dev/null
-
-    printf 'Applied to %s\n' "$monitor"
-
-done <<< "$monitors"
-
-printf '\nWallpaper selected: %s\n' "$(basename "$selected")"

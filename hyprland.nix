@@ -23,6 +23,7 @@
       waybar
       
       hyprpaper
+      awww
       
       mako
       libnotify

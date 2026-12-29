@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+# ==========================================
+# WALLPAPER SET
+# Hyprpaper + Hyprlock
+# ==========================================
+
+WALLPAPER_DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
+
+CURRENT_LINK="$STATE_DIR/current-wallpaper"
+FIT_MODE="${WALLPAPER_FIT_MODE:-cover}"
+
+# ==========================================
+# FUNCTIONS
+# ==========================================
+
+die() {
+    printf 'wallpaper-set: %s\n' "$*" >&2
+    exit 1
+}
+
+usage() {
+    cat <<'EOF'
+Usage:
+  wallpaper-set --list
+  wallpaper-set --current
+  wallpaper-set --random
+  wallpaper-set <image>
+
+Options:
+  --list       List available wallpapers
+  --current    Show the current wallpaper
+  --random     Select a random wallpaper
+  --help       Show this help
+
+Examples:
+  wallpaper-set "Solar System.png"
+  wallpaper-set "Cat's Eye.jpg"
+  wallpaper-set --random
+EOF
+}
+
+find_wallpapers() {
+    find "$WALLPAPER_DIR" -maxdepth 1 -type f \
+        \( -iname '*.png' \
+        -o -iname '*.jpg' \
+        -o -iname '*.jpeg' \
+        -o -iname '*.webp' \
+        -o -iname '*.jxl' \) \
+        -print0 | sort -z
+}
+
+# ==========================================
+# VALIDATION
+# ==========================================
+
+[[ -d "$WALLPAPER_DIR" ]] ||
+    die "Wallpaper directory not found: $WALLPAPER_DIR"
+
+case "$FIT_MODE" in
+    cover|contain|tile|fill) ;;
+    *) die "Invalid fit mode: $FIT_MODE" ;;
+esac
+
+# ==========================================
+# ARGUMENTS
+# ==========================================
+
+case "${1:-}" in
+    --help|-h)
+        usage
+        exit 0
+        ;;
+
+    --list)
+        find_wallpapers |
+            while IFS= read -r -d '' file; do
+                basename "$file"
+            done
+        exit 0
+        ;;
+
+    --current)
+        [[ -L "$CURRENT_LINK" ]] ||
+            die "No current wallpaper link found"
+
+        readlink -f "$CURRENT_LINK"
+        exit 0
+        ;;
+
+    --random)
+        mapfile -d '' -t wallpapers < <(find_wallpapers)
+
+        ((${#wallpapers[@]} > 0)) ||
+            die "No wallpapers found"
+
+        selected="${wallpapers[RANDOM % ${#wallpapers[@]}]}"
+        ;;
+
+    "")
+        usage
+        exit 1
+        ;;
+
+    *)
+        candidate="$1"
+
+        if [[ -f "$candidate" ]]; then
+            selected="$candidate"
+        elif [[ -f "$WALLPAPER_DIR/$candidate" ]]; then
+            selected="$WALLPAPER_DIR/$candidate"
+        else
+            die "Wallpaper not found: $candidate"
+        fi
+        ;;
+esac
+
+# ==========================================
+# FILE VALIDATION
+# ==========================================
+
+selected="$(realpath -- "$selected")"
+
+extension="${selected,,}"
+
+case "$extension" in
+    *.png|*.jpg|*.jpeg|*.webp|*.jxl) ;;
+    *) die "Unsupported image format: $selected" ;;
+esac
+
+# Commas are used as delimiters in Hyprpaper IPC.
+[[ "$selected" != *,* ]] ||
+    die "Wallpaper path cannot contain commas"
+
+# ==========================================
+# UPDATE CURRENT WALLPAPER
+# ==========================================
+
+mkdir -p "$STATE_DIR"
+
+ln -sfnT -- "$selected" "$CURRENT_LINK"
+
+# ==========================================
+# APPLY THROUGH HYPRPAPER IPC
+# ==========================================
+
+if ! command -v hyprctl >/dev/null 2>&1; then
+    printf 'Wallpaper saved, but hyprctl is unavailable.\n'
+    exit 0
+fi
+
+monitors="$(
+    hyprctl monitors 2>/dev/null |
+        awk '$1 == "Monitor" { print $2 }'
+)" || true
+
+if [[ -z "$monitors" ]]; then
+    printf 'Wallpaper saved for the next Hyprpaper startup.\n'
+    exit 0
+fi
+
+if ! hyprctl hyprpaper listactive >/dev/null 2>&1; then
+    printf 'Wallpaper saved, but Hyprpaper IPC is unavailable.\n'
+    exit 0
+fi
+
+while IFS= read -r monitor; do
+    [[ -n "$monitor" ]] || continue
+
+    hyprctl hyprpaper wallpaper \
+        "$monitor, $selected, $FIT_MODE" >/dev/null
+
+    printf 'Applied to %s\n' "$monitor"
+
+done <<< "$monitors"
+
+printf '\nWallpaper selected: %s\n' "$(basename "$selected")"

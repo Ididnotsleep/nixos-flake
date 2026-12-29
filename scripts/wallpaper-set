@@ -1,10 +1,9 @@
-
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
 # ==========================================
 # WALLPAPER SET
-# Hyprpaper + awww (MPVpaper planned)
+# Hyprpaper + awww + MPVpaper
 # ==========================================
 
 WALLPAPER_DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
@@ -12,11 +11,13 @@ STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/theme"
 
 CURRENT_LINK="$STATE_DIR/current-wallpaper"
 AWWW_LINK="$STATE_DIR/current-awww"
+VIDEO_LINK="$STATE_DIR/current-video"
 BACKEND_FILE="$STATE_DIR/wallpaper-backend"
 
 FIT_MODE="${WALLPAPER_FIT_MODE:-cover}"
 TRANSITION="${WALLPAPER_TRANSITION:-fade}"
 DURATION="${WALLPAPER_TRANSITION_DURATION:-1.5}"
+MPVPAPER_OPTIONS="${WALLPAPER_MPV_OPTIONS:-no-audio loop-file=inf}"
 
 ACTION="apply"
 LIST_CATEGORY="all"
@@ -33,31 +34,33 @@ die() {
 usage() {
     cat <<'USAGE'
 Usage:
-  wallpaper-set <image>
-  wallpaper-set --random [static|animated|all]
-  wallpaper-set --list [static|animated|videos|all]
+  wallpaper-set <image-or-video>
+  wallpaper-set --random [static|animated|video|all]
+  wallpaper-set --list [static|animated|video|all]
   wallpaper-set --current
 
 Options:
-  --backend <hyprpaper|awww>  Override automatic backend
-  --transition <type>         awww transition; also selects awww
-  --duration <seconds>        Transition duration (default: 1.5)
-  --fit-mode <mode>           Hyprpaper: cover, contain, tile, fill
-  --list [category]           List wallpapers (default: all)
-  --random [category]         Random wallpaper (default: static)
-  --current                   Show active backend and wallpaper
-  --help                      Show this help
+  --backend <hyprpaper|awww|mpvpaper>  Override automatic backend
+  --transition <type>                 awww transition; also selects awww
+  --duration <seconds>                Transition duration (default: 1.5)
+  --fit-mode <mode>                   Hyprpaper: cover, contain, tile, fill
+  --list [category]                   List wallpapers (default: all)
+  --random [category]                 Random wallpaper (default: static)
+  --current                           Show active backend and wallpaper
+  --help                              Show this help
 
 Automatic backend:
   Static images -> Hyprpaper
   GIF           -> awww
-  Videos        -> MPVpaper (not integrated yet)
+  Videos        -> MPVpaper (muted, looping)
 
 Examples:
   wallpaper-set "Rings.jpg"
   wallpaper-set "Raining Alley.gif"
+  wallpaper-set "video/Mountain Rain.3840x2160.mp4"
   wallpaper-set --random static
   wallpaper-set --random animated
+  wallpaper-set --random video
   wallpaper-set --random all
   wallpaper-set --transition wave "Rings.jpg"
 USAGE
@@ -65,7 +68,7 @@ USAGE
 
 is_category() {
     [[ "$1" == static || "$1" == animated || \
-       "$1" == videos || "$1" == all ]]
+       "$1" == video || "$1" == all ]]
 }
 
 # ==========================================
@@ -89,7 +92,7 @@ find_category() {
             find "$dir" -maxdepth 1 -type f \
                 -iname '*.gif' -print0 | sort -z
             ;;
-        videos)
+        video)
             find "$dir" -maxdepth 1 -type f \
                 \( -iname '*.mp4' -o -iname '*.mkv' \
                 -o -iname '*.webm' -o -iname '*.mov' \
@@ -101,7 +104,7 @@ find_category() {
 
 list_wallpapers() {
     local category item
-    local categories=(static animated videos)
+    local categories=(static animated video)
 
     if [[ "$1" == all ]]; then
         for category in "${categories[@]}"; do
@@ -120,11 +123,9 @@ random_wallpaper() {
     local category="$1"
     local item
     local choices=()
-    local categories=(static animated)
+    local categories=(static animated video)
 
-    if [[ "$category" == videos ]]; then
-        die "Videos require MPVpaper, not integrated yet"
-    elif [[ "$category" == all ]]; then
+    if [[ "$category" == all ]]; then
         for category in "${categories[@]}"; do
             while IFS= read -r -d '' item; do
                 choices+=("$item")
@@ -146,7 +147,7 @@ resolve_wallpaper() {
     local candidate="$1"
     local category item
     local matches=()
-    local categories=(static animated videos)
+    local categories=(static animated video)
 
     [[ -f "$candidate" ]] && {
         realpath -- "$candidate"
@@ -256,6 +257,7 @@ apply_hyprpaper() {
         die "hyprpaper was not found"
 
     stop_awww
+    stop_mpvpaper
     start_hyprpaper
 
     local monitors=()
@@ -276,7 +278,7 @@ apply_hyprpaper() {
     done
 
     ln -sfnT -- "$selected" "$CURRENT_LINK"
-    rm -f -- "$AWWW_LINK"
+    rm -f -- "$AWWW_LINK" "$VIDEO_LINK"
 
     set_active_backend hyprpaper
 
@@ -336,6 +338,7 @@ apply_awww() {
     fi
 
     stop_hyprpaper
+    stop_mpvpaper
     start_awww
 
     local args=(
@@ -357,10 +360,141 @@ apply_awww() {
     fi
 
     ln -sfnT -- "$selected" "$AWWW_LINK"
+    rm -f -- "$VIDEO_LINK"
 
     set_active_backend awww
 
     printf '\nawww wallpaper: %s\n' \
+        "$(basename "$selected")"
+}
+
+# ==========================================
+# MPVPAPER
+# ==========================================
+
+# On some systems, MPVpaper changes its process name to
+# ".mpvpaper-wrapp". The executable remains visible as argv[0]
+# in /proc/<pid>/cmdline, so identify it by that stable path
+# instead of relying on the short process name (comm).
+mpvpaper_pids() {
+    local proc argv0
+
+    for proc in /proc/[0-9]*; do
+        [[ -r "$proc/cmdline" ]] || continue
+
+        argv0=""
+        IFS= read -r -d '' argv0 < "$proc/cmdline" || true
+
+        case "$argv0" in
+            mpvpaper|*/mpvpaper)
+                printf '%s\n' "${proc##*/}"
+                ;;
+        esac
+    done
+}
+
+mpvpaper_running() {
+    local -a pids=()
+    mapfile -t pids < <(mpvpaper_pids)
+    ((${#pids[@]} > 0))
+}
+
+stop_mpvpaper() {
+    local -a pids=()
+
+    mapfile -t pids < <(mpvpaper_pids)
+    ((${#pids[@]} > 0)) || return 0
+
+    printf 'Stopping MPVpaper (%s process(es))...\n' "${#pids[@]}"
+    kill -TERM "${pids[@]}" 2>/dev/null || true
+
+    for _ in {1..50}; do
+        mapfile -t pids < <(mpvpaper_pids)
+        ((${#pids[@]} == 0)) && return 0
+        sleep 0.1
+    done
+
+    # Escalate only if a process ignored SIGTERM.
+    kill -KILL "${pids[@]}" 2>/dev/null || true
+
+    for _ in {1..10}; do
+        mapfile -t pids < <(mpvpaper_pids)
+        ((${#pids[@]} == 0)) && return 0
+        sleep 0.1
+    done
+
+    die "MPVpaper did not stop"
+}
+
+apply_mpvpaper() {
+    command -v mpvpaper >/dev/null 2>&1 ||
+        die "mpvpaper was not found"
+
+    command -v hyprctl >/dev/null 2>&1 ||
+        die "hyprctl was not found"
+
+    # Keep the last static image available for Hyprlock.
+    [[ -e "$CURRENT_LINK" ]] ||
+        die "Select a static wallpaper before using a video"
+
+    stop_hyprpaper
+    stop_awww
+    stop_mpvpaper
+
+    local -a monitors=() pids=() logs=()
+    local monitor log i ready
+
+    mapfile -t monitors < <(
+        hyprctl monitors 2>/dev/null |
+            awk '$1 == "Monitor" { print $2 }'
+    )
+
+    ((${#monitors[@]} > 0)) ||
+        die "No active monitors found"
+
+    # Start one MPVpaper process per active monitor.
+    for monitor in "${monitors[@]}"; do
+        log="$STATE_DIR/mpvpaper-${monitor}.log"
+        : > "$log"
+
+        nohup mpvpaper -v -o "$MPVPAPER_OPTIONS" \
+            "$monitor" "$selected" \
+            >> "$log" 2>&1 </dev/null &
+
+        pids+=("$!")
+        logs+=("$log")
+    done
+
+    # Wait for each instance to report that its output was selected.
+    for i in "${!monitors[@]}"; do
+        ready=false
+
+        for _ in {1..50}; do
+            if grep -Fq "Output ${monitors[$i]}" "${logs[$i]}"; then
+                ready=true
+                break
+            fi
+
+            if ! kill -0 "${pids[$i]}" 2>/dev/null; then
+                break
+            fi
+
+            sleep 0.1
+        done
+
+        if [[ "$ready" != true ]]; then
+            stop_mpvpaper
+            die "MPVpaper failed to initialize on ${monitors[$i]}; check ${logs[$i]}"
+        fi
+    done
+
+    # Do not replace CURRENT_LINK: Hyprlock continues using the last image.
+    ln -sfnT -- "$selected" "$VIDEO_LINK"
+    rm -f -- "$AWWW_LINK"
+
+    set_active_backend mpvpaper
+
+    printf '\nMPVpaper wallpaper: %s\n' \
         "$(basename "$selected")"
 }
 
@@ -476,10 +610,17 @@ case "$ACTION" in
         [[ -f "$BACKEND_FILE" ]] &&
             recorded_backend="$(<"$BACKEND_FILE")"
 
-        # Prefer the backend actually running in this session.
-        if [[ "$recorded_backend" == awww ]] &&
-           awww query >/dev/null 2>&1 &&
-           [[ -e "$AWWW_LINK" ]]; then
+        # Prefer a backend actually running in this session.
+        if [[ "$recorded_backend" == mpvpaper ]] &&
+           mpvpaper_running &&
+           [[ -e "$VIDEO_LINK" ]]; then
+
+            current_link="$VIDEO_LINK"
+            backend=mpvpaper
+
+        elif [[ "$recorded_backend" == awww ]] &&
+             awww query >/dev/null 2>&1 &&
+             [[ -e "$AWWW_LINK" ]]; then
 
             current_link="$AWWW_LINK"
             backend=awww
@@ -490,11 +631,23 @@ case "$ACTION" in
             current_link="$CURRENT_LINK"
             backend=hyprpaper
 
+        elif mpvpaper_running &&
+             [[ -e "$VIDEO_LINK" ]]; then
+
+            current_link="$VIDEO_LINK"
+            backend=mpvpaper
+
         elif [[ "$recorded_backend" == awww &&
                 -e "$AWWW_LINK" ]]; then
 
             current_link="$AWWW_LINK"
             backend=awww
+
+        elif [[ "$recorded_backend" == mpvpaper &&
+                -e "$VIDEO_LINK" ]]; then
+
+            current_link="$VIDEO_LINK"
+            backend="last MPVpaper selection (process not detected)"
 
         elif [[ -e "$CURRENT_LINK" ]]; then
             current_link="$CURRENT_LINK"
@@ -540,24 +693,18 @@ detected_backend="$(
     backend_for_extension "$extension"
 )" || die "Unsupported wallpaper format: .$extension"
 
-# MPVpaper will be integrated in the next stage.
-if [[ "$detected_backend" == mpvpaper ]]; then
-    die "Video wallpapers are not enabled yet; MPVpaper is the next stage"
-fi
-
 if [[ -n "$BACKEND_OVERRIDE" ]]; then
     case "$BACKEND_OVERRIDE" in
-        hyprpaper|awww)
+        hyprpaper|awww|mpvpaper)
             backend="$BACKEND_OVERRIDE"
-            ;;
-        mpvpaper)
-            die "MPVpaper has not been integrated yet"
             ;;
         *)
             die "Invalid backend: $BACKEND_OVERRIDE"
             ;;
     esac
 elif [[ "$TRANSITION_EXPLICIT" == true ]]; then
+    [[ "$detected_backend" != mpvpaper ]] ||
+        die "--transition is for awww; video wallpapers use MPVpaper"
     backend=awww
 else
     backend="$detected_backend"
@@ -570,7 +717,13 @@ case "$backend" in
         apply_hyprpaper
         ;;
     awww)
+        [[ "$detected_backend" != mpvpaper ]] ||
+            die "awww does not handle video wallpapers; use MPVpaper"
         apply_awww
         ;;
+    mpvpaper)
+        [[ "$detected_backend" == mpvpaper ]] ||
+            die "MPVpaper supports video files only"
+        apply_mpvpaper
+        ;;
 esac
-

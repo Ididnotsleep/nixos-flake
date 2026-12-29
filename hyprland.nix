@@ -24,6 +24,7 @@
       
       hyprpaper
       awww
+      mpvpaper
       
       mako
       libnotify

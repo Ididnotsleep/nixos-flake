@@ -38,6 +38,7 @@ Usage:
   wallpaper-set --random [static|animated|video|all]
   wallpaper-set --list [static|animated|video|all]
   wallpaper-set --current
+  wallpaper-set --restore
 
 Options:
   --backend <hyprpaper|awww|mpvpaper>  Override automatic backend
@@ -48,6 +49,7 @@ Options:
   --random [category]                 Random wallpaper (default: static)
   --current                           Show active backend and wallpaper
   --help                              Show this help
+  --restore                           Restore last wallpaper and backend
 
 Automatic backend:
   Static images -> Hyprpaper
@@ -499,6 +501,79 @@ apply_mpvpaper() {
 }
 
 # ==========================================
+# WALLPAPER RESTORE
+# ==========================================
+
+restore_saved_wallpaper() {
+    local recorded_backend=""
+    local restore_link=""
+
+    # Read the last selected backend.
+    if [[ -r "$BACKEND_FILE" ]]; then
+        IFS= read -r recorded_backend < "$BACKEND_FILE" || true
+    fi
+
+    # Select the state link belonging to that backend.
+    case "$recorded_backend" in
+        hyprpaper)
+            restore_link="$CURRENT_LINK"
+            ;;
+        awww)
+            restore_link="$AWWW_LINK"
+            ;;
+        mpvpaper)
+            restore_link="$VIDEO_LINK"
+            ;;
+        *)
+            restore_link="$CURRENT_LINK"
+            ;;
+    esac
+
+    # Fall back to the last static wallpaper if necessary.
+    if [[ ! -e "$restore_link" ]]; then
+        if [[ "$restore_link" != "$CURRENT_LINK" &&
+              -e "$CURRENT_LINK" ]]; then
+
+            printf 'Saved wallpaper unavailable; falling back to static wallpaper.\n'
+            restore_link="$CURRENT_LINK"
+            recorded_backend=hyprpaper
+        else
+            printf 'wallpaper-set: no valid saved wallpaper; skipping restore.\n' >&2
+            return 0
+        fi
+    fi
+
+    # Resolve the symlink to its actual file.
+    SELECTED_ARG="$(readlink -f -- "$restore_link")"
+
+    if [[ ! -f "$SELECTED_ARG" ]]; then
+        printf 'wallpaper-set: saved wallpaper file is unavailable; skipping restore.\n' >&2
+        return 0
+    fi
+
+    # Restore the exact backend previously selected.
+    case "$recorded_backend" in
+        hyprpaper|awww|mpvpaper)
+            BACKEND_OVERRIDE="$recorded_backend"
+            ;;
+        *)
+            BACKEND_OVERRIDE=hyprpaper
+            ;;
+    esac
+
+    # Animated and video wallpapers require a static image for Hyprlock.
+    if [[ "$BACKEND_OVERRIDE" != hyprpaper &&
+          ! -e "$CURRENT_LINK" ]]; then
+
+        printf 'wallpaper-set: cannot restore animated/video wallpaper without a valid static wallpaper for Hyprlock.\n' >&2
+        return 0
+    fi
+
+    printf 'Restoring %s: %s\n' \
+        "$BACKEND_OVERRIDE" "$SELECTED_ARG"
+}
+
+# ==========================================
 # ARGUMENT PARSING
 # ==========================================
 
@@ -548,6 +623,12 @@ while (($#)); do
                 RANDOM_CATEGORY="$1"
                 shift
             fi
+            ;;
+        --restore)
+            [[ "$ACTION" == apply ]] ||
+                die "Only one action can be selected"
+            ACTION=restore
+            shift
             ;;
         --current)
             [[ "$ACTION" == apply ]] ||
@@ -667,6 +748,18 @@ case "$ACTION" in
 
         list_wallpapers "$LIST_CATEGORY"
         exit 0
+        ;;
+    restore)
+        [[ -z "$SELECTED_ARG" ]] ||
+            die "--restore does not accept a filename"
+
+        [[ -z "$BACKEND_OVERRIDE" ]] ||
+            die "--restore cannot be combined with --backend"
+
+        [[ "$TRANSITION_EXPLICIT" == false ]] ||
+            die "--restore cannot be combined with --transition"
+
+        restore_saved_wallpaper
         ;;
     random|apply) ;;
 esac

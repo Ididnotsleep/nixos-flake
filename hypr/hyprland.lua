@@ -35,7 +35,7 @@ local shot = "/home/mastermind/nixos-flake/scripts/screenshot.sh"
    hl.exec_cmd(terminal)
    hl.exec_cmd("uwsm -- nm-applet --indicator")
    hl.exec_cmd("uwsm app -- waybar") 
-   hl.exec_cmd("uwsm app -- hyprpaper")
+   hl.exec_cmd("uwsm app -- /home/mastermind/nixos-flake/scripts/wallpaper-set --restore")
    hl.exec_cmd("uwsm app -- mako")
    hl.exec_cmd("uwsm app -- wl-paste --type text --watch cliphist store")
    hl.exec_cmd("uwsm app -- wl-paste --type image --watch cliphist store")

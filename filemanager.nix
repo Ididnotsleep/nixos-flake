@@ -7,11 +7,12 @@
 
   services.gvfs.enable = true;      
   services.tumbler.enable = true; 
+  services.udisks2.enable = true;
 
-  #programs.thunar.plugins = with pkgs; [
-    #thunar-archive-plugin 
-    #thunar-volman
-  #];
+  programs.thunar.plugins = with pkgs; [
+    thunar-archive-plugin 
+    thunar-volman
+  ];
 
   programs.dconf.profiles.user.databases = [
   {
@@ -36,5 +37,8 @@
     exiftool
     poppler-utils
     ghostscript
+    gdk-pixbuf
+    ffmpegthumbnailera
+    engrampa
   ];
 }

@@ -19,7 +19,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "kitty"
 local fileManager = "thunar"
-local menu        = "wofi --show drun"
+local menu        = "wofi --show drun --allow-images"
 local shot = "/home/mastermind/nixos-flake/scripts/screenshot.sh"
 
 -------------------

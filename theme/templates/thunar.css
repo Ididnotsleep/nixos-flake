@@ -106,3 +106,8 @@ window.thunar statusbar label {
     color: @thunar_muted;
     background-color: transparent;
 }
+
+window.thunar .view .rubberband {
+    background-color: alpha(@thunar_accent, 0.15);
+    border: 1px solid alpha(@thunar_accent, 0.65);
+}

@@ -1,0 +1,108 @@
+
+@define-color thunar_bg {{background}};
+@define-color thunar_surface {{color0}};
+@define-color thunar_fg {{foreground}};
+@define-color thunar_muted {{color8}};
+@define-color thunar_accent {{color6}};
+@define-color thunar_selection_fg {{background}};
+@define-color theme_selected_bg_color {{color6}};
+@define-color theme_selected_fg_color {{background}};
+
+window.thunar {
+    color: @thunar_fg;
+    background-color: @thunar_bg;
+}
+
+window.thunar treeview.view,
+window.thunar widget.view {
+    color: @thunar_fg;
+    background-color: @thunar_surface;
+}
+
+window.thunar treeview.view:selected,
+window.thunar widget.view:selected {
+    color: @thunar_selection_fg;
+    background-color: @thunar_accent;
+}
+
+window.thunar toolbar toolbutton > button.flat.image-button:hover {
+    color: @thunar_selection_fg;
+    background-color: @thunar_accent;
+    border-color: @thunar_accent;
+}
+
+window.thunar toolbar entry {
+    color: @thunar_fg;
+    background-color: @thunar_surface;
+    caret-color: @thunar_accent;
+    border-color: @thunar_muted;
+    border-radius: 3px;
+}
+
+window.thunar toolbar entry:focus {
+    color: @thunar_fg;
+    background-color: @thunar_surface;
+    border-color: @thunar_accent;
+}
+
+window.thunar toolbar entry selection {
+    color: @thunar_selection_fg;
+    background-color: @thunar_accent;
+}
+
+window.thunar menubar {
+    color: @thunar_fg;
+    background-color: @thunar_bg;
+}
+
+window.thunar menubar > menuitem {
+    color: @thunar_fg;
+    background-color: transparent;
+}
+
+window.thunar menubar > menuitem:hover,
+window.thunar menubar > menuitem:active,
+window.thunar menubar > menuitem:focus {
+    color: @thunar_selection_fg;
+    background-color: @thunar_accent;
+}
+
+window.thunar window.background.csd.popup menu {
+    color: @thunar_fg;
+    background-color: @thunar_surface;
+    border: 1px solid @thunar_muted;
+    border-radius: 5px;
+}
+
+window.thunar window.background.csd.popup menu menuitem {
+    color: @thunar_fg;
+    background-color: transparent;
+}
+
+window.thunar window.background.csd.popup menu menuitem:hover,
+window.thunar window.background.csd.popup menu menuitem:active,
+window.thunar window.background.csd.popup menu menuitem:selected {
+    color: @thunar_selection_fg;
+    background-color: @thunar_accent;
+}
+
+window.thunar window.background.csd.popup menu separator {
+    background-color: @thunar_muted;
+    min-height: 1px;
+    margin: 4px 8px;
+}
+
+window.thunar statusbar {
+    color: @thunar_muted;
+    background-color: @thunar_bg;
+}
+
+window.thunar statusbar frame,
+window.thunar statusbar box {
+    background-color: @thunar_bg;
+}
+
+window.thunar statusbar label {
+    color: @thunar_muted;
+    background-color: transparent;
+}

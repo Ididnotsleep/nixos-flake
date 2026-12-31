@@ -6,3 +6,4 @@ kitty = { template = "kitty-colors.conf", target = "~/.local/state/theme/kitty-c
 hypr = { template = "hypr-colors.lua", target = "~/.local/state/theme/hypr-colors.lua" }
 btop = { template = "btop.theme", target = "~/.config/btop/themes/wallust.theme" }
 superfile = { template = "superfile.toml", target = "~/.local/state/theme/superfile.toml" }
+thunar = { template = "thunar.css", target = "~/.local/state/theme/gtk.css" }

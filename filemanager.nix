@@ -38,7 +38,7 @@
     poppler-utils
     ghostscript
     gdk-pixbuf
-    ffmpegthumbnailera
+    ffmpegthumbnailer
     engrampa
   ];
 }
